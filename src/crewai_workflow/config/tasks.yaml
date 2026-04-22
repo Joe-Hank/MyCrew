@@ -1,3 +1,15 @@
+# ============================================================
+# Task 配置文件
+# ============================================================
+# 每个 Task 需定义三个字段：
+#   description     — 任务描述（Agent 会严格遵循此指令执行）
+#   expected_output — 期望输出格式（引导 Agent 输出的结构）
+#   agent           — 执行此任务的 Agent 名称（对应 agents.yaml 的键）
+#
+# 支持 {topic} 变量插值，运行时由 main.py 传入的 inputs 替换。
+# Task 的执行顺序由 crew.py 中的定义顺序决定（顺序模式下）。
+# ============================================================
+
 research_task:
   description: >
     Conduct comprehensive research on {topic}.
