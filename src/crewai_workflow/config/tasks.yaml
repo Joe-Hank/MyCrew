@@ -1,0 +1,26 @@
+research_task:
+  description: >
+    Conduct comprehensive research on {topic}.
+    Identify key trends, notable developments, and expert opinions.
+    Collect at least 5 major findings with supporting details.
+  expected_output: >
+    A detailed research brief containing:
+    - 5+ key findings with supporting evidence
+    - Notable trends and patterns
+    - Expert quotes or references where available
+    - Sources and references list
+  agent: researcher
+
+summarize_task:
+  description: >
+    Using the research findings provided, create a comprehensive
+    report on {topic}. The report should be well-structured with
+    clear sections, an executive summary, and actionable insights.
+  expected_output: >
+    A polished markdown report with:
+    - Executive summary (2-3 paragraphs)
+    - Key findings section with detailed analysis
+    - Trends and implications
+    - Conclusions and recommendations
+    - References
+  agent: writer

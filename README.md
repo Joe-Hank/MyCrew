@@ -1,0 +1,80 @@
+# Claude-CrewAIWorkflow
+
+CrewAI 多智能体工作流模板 — 研究→总结示例工作流。
+
+## 快速开始
+
+### 1. 安装依赖
+
+```bash
+pip install -e .
+```
+
+或使用 requirements.txt：
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. 配置环境变量
+
+```bash
+cp .env.example .env
+# 编辑 .env，填入你的 API Key
+```
+
+### 3. 运行
+
+```bash
+# 方式一：CrewAI CLI
+crewai run
+
+# 方式二：Python 脚本
+python -c "from crewai_workflow.main import run; run()"
+
+# 方式三：直接运行
+python src/crewai_workflow/main.py
+```
+
+运行结束后，结果将输出到 `output/report.md`。
+
+## 项目结构
+
+```
+src/crewai_workflow/
+├── main.py          # 入口：run / train / replay / test
+├── crew.py          # @CrewBase 类，定义 Agent 和 Task
+├── config/
+│   ├── agents.yaml  # Agent 角色配置
+│   └── tasks.yaml   # Task 任务配置
+└── tools/
+    └── web_search_tool.py  # 自定义工具示例
+```
+
+## 自定义
+
+### 修改主题
+
+编辑 `main.py` 中的 `inputs` 字典：
+
+```python
+inputs = {"topic": "你的调研主题"}
+```
+
+### 添加新 Agent / Task
+
+1. 在 `config/agents.yaml` 添加 Agent 配置
+2. 在 `config/tasks.yaml` 添加 Task 配置
+3. 在 `crew.py` 添加对应的 `@agent` 和 `@task` 方法
+
+### 切换执行模式
+
+在 `crew.py` 的 `crew()` 方法中，将 `process=Process.sequential` 改为 `process=Process.hierarchical`。
+
+## LLM 配置
+
+支持三种 LLM 后端，在 `.env` 中配置：
+
+- **OpenAI**（默认）：设置 `OPENAI_API_KEY`
+- **Anthropic**：设置 `ANTHROPIC_API_KEY`
+- **本地模型**（Ollama）：设置 `OPENAI_API_BASE=http://localhost:11434/v1`

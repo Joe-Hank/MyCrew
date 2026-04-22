@@ -1,0 +1,17 @@
+{
+  "id": "20260422-001",
+  "name": "Claude-CrewAIWorkflow",
+  "alias": "CrewAI多智能体工作流模板",
+  "created": "2026-04-22",
+  "modified": "2026-04-22",
+  "version": "0.1.0",
+  "language": "Python",
+  "framework": "CrewAI",
+  "entry": "src/crewai_workflow/main.py",
+  "run": "crewai run",
+  "status": "dev",
+  "tags": ["AI", "多智能体", "CrewAI", "工作流", "模板"],
+  "assets": [],
+  "git": true,
+  "repo": ""
+}
