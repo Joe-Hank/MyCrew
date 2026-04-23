@@ -21,9 +21,12 @@ dependencies = [
 run_crew = "crewai_workflow.main:run"
 
 # 告诉 hatchling 从 src/ 下查找 Python 包
-# 使 `from crewai_workflow import ...` 生效
+# 使用标准 src 布局配置
 [tool.hatch.build.targets.wheel]
 packages = ["src/crewai_workflow"]
+
+[tool.setuptools.package-dir]
+"" = "src"
 
 # 标记本项目为 CrewAI crew 类型（供 crewai CLI 识别）
 [tool.crewai]

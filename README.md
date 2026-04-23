@@ -76,5 +76,6 @@ inputs = {"topic": "你的调研主题"}
 支持三种 LLM 后端，在 `.env` 中配置：
 
 - **OpenAI**（默认）：设置 `OPENAI_API_KEY`
+- **Qwen 3.6**（OpenAI 兼容接口）：设置 `OPENAI_API_BASE` 和 `OPENAI_MODEL_NAME=qwen-3.6`
 - **Anthropic**：设置 `ANTHROPIC_API_KEY`
 - **本地模型**（Ollama）：设置 `OPENAI_API_BASE=http://localhost:11434/v1`

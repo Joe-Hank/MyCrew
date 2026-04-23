@@ -1,38 +1,48 @@
 # ============================================================
-# Task 配置文件
-# ============================================================
-# 每个 Task 需定义三个字段：
-#   description     — 任务描述（Agent 会严格遵循此指令执行）
-#   expected_output — 期望输出格式（引导 Agent 输出的结构）
-#   agent           — 执行此任务的 Agent 名称（对应 agents.yaml 的键）
-#
-# 支持 {topic} 变量插值，运行时由 main.py 传入的 inputs 替换。
-# Task 的执行顺序由 crew.py 中的定义顺序决定（顺序模式下）。
+# Task 配置文件 — Unity 游戏开发 (Not Guilty)
 # ============================================================
 
 research_task:
   description: >
-    Conduct comprehensive research on {topic}.
-    Identify key trends, notable developments, and expert opinions.
-    Collect at least 5 major findings with supporting details.
+    Research game design patterns and mechanics related to {topic}
+    for the Unity game project "Not Guilty".
+    Analyze existing similar games, identify best practices,
+    and suggest implementation approaches suitable for Unity.
   expected_output: >
-    A detailed research brief containing:
-    - 5+ key findings with supporting evidence
-    - Notable trends and patterns
-    - Expert quotes or references where available
-    - Sources and references list
+    A research brief containing:
+    - Analysis of 3+ reference games with relevant mechanics
+    - Recommended design patterns for Unity implementation
+    - Technical considerations and potential challenges
+    - Asset and resource requirements
   agent: researcher
+
+development_task:
+  description: >
+    Based on the research findings, plan and implement {topic}
+    in the Unity project "Not Guilty" located at D:\UnityProjects\Not Guilty.
+    Use the file tools to read existing project structure, create
+    or modify C# scripts, and organize assets as needed.
+    IMPORTANT: High-risk operations (deleting files, modifying
+    .unity scenes, changing ProjectSettings) will require user
+    confirmation — follow the permission prompts.
+  expected_output: >
+    Implementation summary containing:
+    - List of files created or modified (with paths)
+    - C# code for new scripts or modifications
+    - Integration notes for existing systems
+    - Any pending items that need manual attention in Unity Editor
+  agent: unity_developer
 
 summarize_task:
   description: >
-    Using the research findings provided, create a comprehensive
-    report on {topic}. The report should be well-structured with
-    clear sections, an executive summary, and actionable insights.
+    Using the research and implementation details, create a
+    comprehensive development report for {topic} in "Not Guilty".
+    Include design rationale, implementation details, and
+    next steps for the team.
   expected_output: >
     A polished markdown report with:
-    - Executive summary (2-3 paragraphs)
-    - Key findings section with detailed analysis
-    - Trends and implications
-    - Conclusions and recommendations
-    - References
+    - Feature overview and design rationale
+    - Implementation details and code architecture
+    - Testing and validation notes
+    - Next steps and follow-up tasks
   agent: writer
