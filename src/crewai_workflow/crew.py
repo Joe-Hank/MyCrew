@@ -1,9 +1,10 @@
 """
-CrewAI Workflow — Crew 定义模块 (Unity Game Dev)
-================================================
+CrewAI Workflow — 向后兼容模块
+==============================
 
-定义了 Unity 游戏开发工作流的 Agent、Task 和 Crew 组装。
-文件操作工具内置权限控制，高危操作自动触发用户确认。
+保留 CrewaiWorkflow 类供 `crewai` CLI 和旧脚本使用。
+新代码应使用 crewai_workflow.flow.GameDevFlow 或
+crewai_workflow.crews 中的独立 Crew 构建函数。
 """
 
 from crewai import Agent, Crew, Process, Task
@@ -23,64 +24,153 @@ UNITY_PROJECT_ROOT = r"D:\UnityProjects\Not Guilty"
 @CrewBase
 class CrewaiWorkflow:
     """
-    Unity 游戏开发多 Agent 工作流 (Not Guilty)。
+    向后兼容的单体 Crew 定义。
 
-    流程（Sequential 顺序执行）：
-      ┌────────────┐    ┌──────────────────┐    ┌────────────┐
-      │ Researcher │ →  │ Unity Developer  │ →  │   Writer   │
-      │ 调研设计   │    │ 实现功能         │    │ 撰写文档   │
-      └────────────┘    └──────────────────┘    └────────────┘
+    新的架构使用 GameDevFlow 编排 6 个独立 Crew：
+    - PlanningCrew  (project_manager)
+    - DesignCrew    (system_designer, level_designer, narrative_designer)
+    - ArtCrew       (art_director, concept_artist, modeler_3d, animator, vfx_artist, ui_ux_designer)
+    - TechCrew      (technical_artist, unity_developer)
+    - AudioCrew     (audio_designer)
+    - QACrew        (qa_engineer, project_manager)
+
+    请使用 `python -m crewai_workflow.main` 启动新工作流。
     """
 
-    # ── Agent 定义 ────────────────────────────────────────
+    # ── Agents ─────────────────────────────────────────────
 
     @agent
-    def researcher(self) -> Agent:
+    def project_manager(self) -> Agent:
+        return Agent(config=self.agents_config["project_manager"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def system_designer(self) -> Agent:
+        return Agent(config=self.agents_config["system_designer"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def level_designer(self) -> Agent:
+        return Agent(config=self.agents_config["level_designer"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def narrative_designer(self) -> Agent:
+        return Agent(config=self.agents_config["narrative_designer"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def technical_artist(self) -> Agent:
         return Agent(
-            config=self.agents_config["researcher"],
-            tools=[WebSearchTool()],
+            config=self.agents_config["technical_artist"],
+            tools=[UnityFileReadTool(project_root=UNITY_PROJECT_ROOT), UnityFileListTool(project_root=UNITY_PROJECT_ROOT), WebSearchTool()],
             verbose=True,
         )
 
     @agent
     def unity_developer(self) -> Agent:
-        file_tools = [
-            UnityFileReadTool(project_root=UNITY_PROJECT_ROOT),
-            UnityFileWriteTool(project_root=UNITY_PROJECT_ROOT),
-            UnityFileDeleteTool(project_root=UNITY_PROJECT_ROOT),
-            UnityFileListTool(project_root=UNITY_PROJECT_ROOT),
-        ]
         return Agent(
             config=self.agents_config["unity_developer"],
-            tools=file_tools,
+            tools=[
+                UnityFileReadTool(project_root=UNITY_PROJECT_ROOT),
+                UnityFileWriteTool(project_root=UNITY_PROJECT_ROOT),
+                UnityFileDeleteTool(project_root=UNITY_PROJECT_ROOT),
+                UnityFileListTool(project_root=UNITY_PROJECT_ROOT),
+            ],
             verbose=True,
         )
 
     @agent
-    def writer(self) -> Agent:
+    def qa_engineer(self) -> Agent:
         return Agent(
-            config=self.agents_config["writer"],
+            config=self.agents_config["qa_engineer"],
+            tools=[UnityFileReadTool(project_root=UNITY_PROJECT_ROOT), UnityFileListTool(project_root=UNITY_PROJECT_ROOT), WebSearchTool()],
             verbose=True,
         )
 
-    # ── Task 定义 ─────────────────────────────────────────
+    @agent
+    def art_director(self) -> Agent:
+        return Agent(config=self.agents_config["art_director"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def concept_artist(self) -> Agent:
+        return Agent(config=self.agents_config["concept_artist"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def modeler_3d(self) -> Agent:
+        return Agent(config=self.agents_config["modeler_3d"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def animator(self) -> Agent:
+        return Agent(config=self.agents_config["animator"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def vfx_artist(self) -> Agent:
+        return Agent(config=self.agents_config["vfx_artist"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def ui_ux_designer(self) -> Agent:
+        return Agent(config=self.agents_config["ui_ux_designer"], tools=[WebSearchTool()], verbose=True)
+
+    @agent
+    def audio_designer(self) -> Agent:
+        return Agent(config=self.agents_config["audio_designer"], tools=[WebSearchTool()], verbose=True)
+
+    # ── Tasks ──────────────────────────────────────────────
 
     @task
-    def research_task(self) -> Task:
-        return Task(config=self.tasks_config["research_task"])
+    def project_planning_task(self) -> Task:
+        return Task(config=self.tasks_config["project_planning_task"])
 
     @task
-    def development_task(self) -> Task:
-        return Task(config=self.tasks_config["development_task"])
+    def system_design_task(self) -> Task:
+        return Task(config=self.tasks_config["system_design_task"])
 
     @task
-    def summarize_task(self) -> Task:
-        return Task(
-            config=self.tasks_config["summarize_task"],
-            output_file="output/report.md",
-        )
+    def level_design_task(self) -> Task:
+        return Task(config=self.tasks_config["level_design_task"])
 
-    # ── Crew 组装 ─────────────────────────────────────────
+    @task
+    def narrative_design_task(self) -> Task:
+        return Task(config=self.tasks_config["narrative_design_task"])
+
+    @task
+    def technical_pipeline_task(self) -> Task:
+        return Task(config=self.tasks_config["technical_pipeline_task"])
+
+    @task
+    def unity_implementation_task(self) -> Task:
+        return Task(config=self.tasks_config["unity_implementation_task"])
+
+    @task
+    def quality_assurance_task(self) -> Task:
+        return Task(config=self.tasks_config["quality_assurance_task"])
+
+    @task
+    def art_direction_task(self) -> Task:
+        return Task(config=self.tasks_config["art_direction_task"])
+
+    @task
+    def concept_art_task(self) -> Task:
+        return Task(config=self.tasks_config["concept_art_task"])
+
+    @task
+    def modeling_task(self) -> Task:
+        return Task(config=self.tasks_config["modeling_task"])
+
+    @task
+    def animation_task(self) -> Task:
+        return Task(config=self.tasks_config["animation_task"])
+
+    @task
+    def vfx_task(self) -> Task:
+        return Task(config=self.tasks_config["vfx_task"])
+
+    @task
+    def ui_ux_design_task(self) -> Task:
+        return Task(config=self.tasks_config["ui_ux_design_task"])
+
+    @task
+    def audio_design_task(self) -> Task:
+        return Task(config=self.tasks_config["audio_design_task"])
+
+    # ── Crew ───────────────────────────────────────────────
 
     @crew
     def crew(self) -> Crew:

@@ -1,0 +1,52 @@
+# Design Crew Tasks — 策划设计阶段
+# 系统设计、关卡设计、叙事设计
+
+system_design_task:
+  description: >
+    Design the core gameplay systems and mechanics.
+    Create detailed documentation covering: game loop, progression
+    systems, economy model, combat/interaction formulas, and balance
+    parameters. All designs must include Unity C# implementation
+    considerations (data structures, ScriptableObjects, event systems).
+  expected_output: >
+    System design document containing:
+    - Core gameplay loop diagram
+    - Progression system with mathematical models
+    - Economy design with currency flows
+    - Combat/interaction formula sheets
+    - Balance parameter tables (ScriptableObject-ready)
+    - Technical implementation requirements for Unity
+  agent: system_designer
+
+level_design_task:
+  description: >
+    Design level layouts, encounter pacing, and spatial flow.
+    Create blockout specifications with metric references,
+    difficulty curves, exploration rewards, and environmental
+    storytelling integration points. Include Unity scene
+    organization guidelines.
+  expected_output: >
+    Level design document containing:
+    - Level layout diagrams with metric annotations
+    - Encounter placement and pacing charts
+    - Difficulty curve analysis per level
+    - Environmental storytelling integration map
+    - Unity scene hierarchy and naming conventions
+    - Greybox/blockout specifications
+  agent: level_designer
+
+narrative_design_task:
+  description: >
+    Craft the narrative framework: world lore, main plot structure,
+    character profiles and arcs, dialogue trees, quest chains, and
+    cutscene outlines. Structure all writing for implementation in
+    a dialogue system (Yarn Spinner / Ink / custom).
+  expected_output: >
+    Narrative design document containing:
+    - World bible and lore compendium
+    - Main plot outline with branching points
+    - Character profiles with relationship maps
+    - Dialogue tree structures (implementation-ready)
+    - Quest chain specifications
+    - Cutscene/cinematic outlines with timing notes
+  agent: narrative_designer

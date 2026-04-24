@@ -1,0 +1,54 @@
+# Tech Crew Tasks — 技术开发阶段
+# 技术美术管线、Unity开发实现
+
+technical_pipeline_task:
+  description: >
+    Establish the technical art pipeline for the project.
+    Configure the render pipeline (URP/HDRP), set up shader
+    libraries, define LOD and quality settings per platform,
+    create asset import presets, and build editor tools for
+    the art team. Profile and optimize rendering performance.
+  expected_output: >
+    Technical pipeline document containing:
+    - Render pipeline configuration (URP/HDRP settings)
+    - Shader library and custom Shader Graph nodes
+    - LOD policy and quality tier definitions
+    - Asset import preset configurations
+    - Editor tool specifications for art workflow
+    - GPU profiling baseline and optimization targets
+  agent: technical_artist
+
+unity_implementation_task:
+  description: >
+    Implement core game systems in Unity C#: gameplay mechanics,
+    player controller, camera system, input handling, save/load,
+    scene management, object pooling, and event architecture.
+    Integrate art, audio, and design deliverables into the
+    Unity project. Write clean, performant code following
+    project coding standards.
+  expected_output: >
+    Implementation report containing:
+    - Architecture overview (class diagrams, dependency map)
+    - Core system implementations with API documentation
+    - Integration checklist (art/audio/design assets)
+    - Performance profiling results
+    - Code review findings and tech debt assessment
+    - Build configuration per target platform
+  agent: unity_developer
+
+integration_task:
+  description: >
+    Integrate all department deliverables into a cohesive build.
+    Merge art assets, audio, VFX, UI, and gameplay code.
+    Resolve cross-department technical issues, fix integration
+    bugs, and ensure all systems work together correctly.
+    Prepare the build for QA testing.
+  expected_output: >
+    Integration report containing:
+    - Integration status per department
+    - Resolved cross-department issues
+    - Build stability assessment
+    - Known issues and workarounds
+    - Build notes for QA team
+    - Performance baseline measurements
+  agent: unity_developer

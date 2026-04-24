@@ -1,0 +1,34 @@
+# QA Crew Tasks — 质量保证阶段
+
+quality_assurance_task:
+  description: >
+    Execute comprehensive testing: functional testing of all gameplay
+    systems, performance profiling across target platforms, regression
+    testing, compatibility testing, and user experience review.
+    Document all issues with severity ratings, reproduction steps,
+    and suggested fixes. Gate the release with quality checkpoints.
+  expected_output: >
+    QA report containing:
+    - Test plan and case coverage matrix
+    - Bug list with severity/priority ratings
+    - Performance profiling results per platform
+    - Regression test results
+    - UX review findings
+    - Release readiness recommendation (SHIP / NO-SHIP)
+  agent: qa_engineer
+
+final_review_task:
+  description: >
+    Conduct final project review with the project manager.
+    Consolidate all department reports, verify milestone completion,
+    assess overall quality, and prepare the final release checklist.
+    Identify post-launch priorities and lessons learned.
+  expected_output: >
+    Final review document containing:
+    - Milestone completion status
+    - Quality assessment summary
+    - Outstanding issues and accepted risks
+    - Release checklist
+    - Post-launch priority list
+    - Lessons learned and process improvements
+  agent: project_manager

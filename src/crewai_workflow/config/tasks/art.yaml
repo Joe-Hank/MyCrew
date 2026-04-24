@@ -1,0 +1,100 @@
+# Art Crew Tasks — 美术制作阶段
+# 美术指导、概念设计、3D建模、动画、特效、UI/UX
+
+art_direction_task:
+  description: >
+    Define the complete visual identity and art production standards.
+    Create style guides covering color palettes, proportions, lighting
+    mood, material language, and UI visual language. Establish quality
+    benchmarks, review protocols, and outsource management guidelines.
+  expected_output: >
+    Art direction package containing:
+    - Visual style guide with reference boards
+    - Color palette and lighting guidelines
+    - Character/environment proportion standards
+    - Material and texture standards (PBR specs)
+    - Art review checklist and quality gates
+    - Asset naming and organization conventions
+  agent: art_director
+
+concept_art_task:
+  description: >
+    Create visual concepts for characters, environments, props, and
+    key moments. Deliver concept sheets with front/side/back views,
+    color callouts, material notes, and scale references. Include
+    mood boards and color keys for each major environment.
+  expected_output: >
+    Concept art portfolio containing:
+    - Character concept sheets (main cast + NPCs)
+    - Environment concept paintings and mood boards
+    - Prop and item design sheets
+    - Color key paintings per level/area
+    - Style-consistent promotional key art
+    - Technical callouts for 3D production
+  agent: concept_artist
+
+modeling_task:
+  description: >
+    Create game-ready 3D models based on approved concepts.
+    Deliver optimized meshes with clean topology, UV layouts,
+    PBR texture sets, LOD variants, and Unity import settings.
+    Follow the art direction's polygon budgets and texture atlasing
+    guidelines.
+  expected_output: >
+    3D asset package containing:
+    - Character models with LOD chain (LOD0-LOD3)
+    - Environment modular kit pieces
+    - Prop and interactive object models
+    - PBR texture sets (Albedo, Normal, Metallic, AO)
+    - Unity prefab setup documentation
+    - Performance budget compliance report
+  agent: modeler_3d
+
+animation_task:
+  description: >
+    Create character animations, rigs, and Animator Controller setups.
+    Deliver locomotion cycles, combat animations, interaction anims,
+    idle variations, and cinematic sequences. Set up blend trees,
+    state machine transitions, and IK configurations in Unity.
+  expected_output: >
+    Animation package containing:
+    - Character rig with proper bone hierarchy
+    - Locomotion blend tree (walk/run/sprint)
+    - Combat animation set with timing sheets
+    - Interaction and emote animations
+    - Animator Controller state machine diagram
+    - Root motion and IK configuration specs
+  agent: animator
+
+vfx_task:
+  description: >
+    Create real-time visual effects for combat, environment, UI,
+    and cinematic sequences. Build particle systems using VFX Graph
+    or Shuriken, create shader-based effects with Shader Graph,
+    and configure post-processing volumes per scene.
+  expected_output: >
+    VFX package containing:
+    - Combat effect set (hits, projectiles, explosions)
+    - Environmental effects (weather, atmosphere, water)
+    - UI effects (transitions, highlights, notifications)
+    - Post-processing volume presets per area
+    - Shader Graph custom nodes documentation
+    - Performance profiling per effect (overdraw, particles)
+  agent: vfx_artist
+
+ui_ux_design_task:
+  description: >
+    Design the complete user interface system: HUD layout, menu
+    hierarchy, inventory/equipment screens, dialogue UI, settings,
+    tutorials, and accessibility features. Create wireframes, visual
+    mockups, and interaction flow diagrams. Specify Unity UI Toolkit
+    or UGUI implementation approach.
+  expected_output: >
+    UI/UX design package containing:
+    - Complete wireframe set for all screens
+    - Visual mockups matching art direction
+    - Interaction flow diagrams
+    - Responsive layout specifications
+    - Accessibility guidelines (colorblind, text scaling)
+    - Unity UI implementation approach and component list
+  agent: ui_ux_designer

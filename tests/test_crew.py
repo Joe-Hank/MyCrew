@@ -2,52 +2,96 @@
 CrewAI Workflow 基础测试
 =======================
 
-测试内容：
-  1. Crew 能否正确实例化（Agent 数量、Task 数量）
-  2. Agent 配置是否从 YAML 正确加载
-  3. 自定义工具能否正常调用
+验证 Crew 构建、Agent 配置、MCP 分配是否正确。
 
-运行方式：
-  pip install -e .     # 先安装项目（确保包可导入）
-  pytest tests/        # 执行测试
+运行：
+  pip install -e .
+  pytest tests/
 """
 
 import pytest
 
 
-def test_crew_creation():
-    """验证 Crew 能正确实例化，且包含预期数量的 Agent 和 Task。"""
+def test_legacy_crew_creation():
+    """向后兼容：CrewaiWorkflow 能正确实例化 14 Agent + 14 Task"""
     from crewai_workflow.crew import CrewaiWorkflow
 
     workflow = CrewaiWorkflow()
     crew_instance = workflow.crew()
 
-    assert crew_instance is not None, "Crew 实例不应为 None"
-    assert len(crew_instance.agents) == 2, "应有 2 个 Agent（researcher + writer）"
-    assert len(crew_instance.tasks) == 2, "应有 2 个 Task（research + summarize）"
+    assert crew_instance is not None
+    assert len(crew_instance.agents) == 14, f"Expected 14 agents, got {len(crew_instance.agents)}"
+    assert len(crew_instance.tasks) == 14, f"Expected 14 tasks, got {len(crew_instance.tasks)}"
 
 
-def test_agents_config():
-    """验证 Agent 的角色名称从 YAML 正确加载。"""
-    from crewai_workflow.crew import CrewaiWorkflow
+def test_planning_crew():
+    from crewai_workflow.crews import build_planning_crew
 
-    workflow = CrewaiWorkflow()
-
-    researcher = workflow.researcher()
-    writer = workflow.writer()
-
-    assert "Research" in researcher.role, \
-        f"Researcher 角色名应包含 'Research'，实际为: {researcher.role}"
-    assert "Writer" in writer.role, \
-        f"Writer 角色名应包含 'Writer'，实际为: {writer.role}"
+    crew = build_planning_crew()
+    assert len(crew.agents) == 1
+    assert crew.agents[0].role == "Project Manager"
+    assert len(crew.tasks) == 2
 
 
-def test_web_search_tool():
-    """验证自定义搜索工具能实例化并返回 stub 结果。"""
-    from crewai_workflow.tools.web_search_tool import WebSearchTool
+def test_design_crew():
+    from crewai_workflow.crews import build_design_crew
 
-    tool = WebSearchTool()
-    result = tool._run(query="test query")
+    crew = build_design_crew()
+    assert len(crew.agents) == 3
+    roles = {a.role for a in crew.agents}
+    assert "System Designer" in roles
+    assert "Level Designer" in roles
+    assert "Narrative Designer" in roles
 
-    assert "test query" in result, "返回结果应包含查询词"
-    assert "Stub" in result, "Stub 实现应在结果中标明"
+
+def test_art_crew():
+    from crewai_workflow.crews import build_art_crew
+
+    crew = build_art_crew()
+    assert len(crew.agents) == 6
+    assert len(crew.tasks) == 6
+
+
+def test_tech_crew():
+    from crewai_workflow.crews import build_tech_crew
+
+    crew = build_tech_crew()
+    assert len(crew.agents) == 2
+    roles = {a.role for a in crew.agents}
+    assert "Technical Artist" in roles or "Technical Artist (TA)" in roles
+    assert "Unity Developer" in roles
+
+
+def test_audio_crew():
+    from crewai_workflow.crews import build_audio_crew
+
+    crew = build_audio_crew()
+    assert len(crew.agents) == 1
+    assert len(crew.tasks) == 1
+
+
+def test_qa_crew():
+    from crewai_workflow.crews import build_qa_crew
+
+    crew = build_qa_crew()
+    assert len(crew.agents) == 2
+    assert len(crew.tasks) == 2
+
+
+def test_mcp_assignment():
+    """验证 MCP 分配逻辑正常（不依赖 env 中的 API Key）"""
+    from crewai_workflow.mcp_config import get_agent_mcps
+
+    ta_mcps = get_agent_mcps("technical_artist")
+    assert len(ta_mcps) >= 2, "TA should have at least Unity + Blender MCPs"
+
+    modeler_mcps = get_agent_mcps("modeler_3d")
+    assert len(modeler_mcps) >= 2, "3D Modeler should have Blender + Unity MCPs"
+
+
+def test_flow_import():
+    """验证 Flow 可正常导入"""
+    from crewai_workflow.flow import GameDevFlow, GameDevState
+
+    state = GameDevState(task_file="ALL", complexity="simple")
+    assert state.complexity == "simple"

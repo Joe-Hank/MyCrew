@@ -1,48 +1,145 @@
 # ============================================================
-# Task 配置文件 — Unity 游戏开发 (Not Guilty)
+# Combined Task 配置 — 向后兼容 (crew.py @CrewBase 使用)
+# 新代码请使用 config/tasks/ 下的分组文件
 # ============================================================
 
-research_task:
+# ── 项目管理 ─────────────────────────────────────────────────
+project_planning_task:
   description: >
-    Research game design patterns and mechanics related to {topic}
-    for the Unity game project "Not Guilty".
-    Analyze existing similar games, identify best practices,
-    and suggest implementation approaches suitable for Unity.
+    Analyze game project requirements, evaluate scope and complexity,
+    create a comprehensive project plan with milestones, resource
+    allocation, risk assessment, and team coordination strategy.
   expected_output: >
-    A research brief containing:
-    - Analysis of 3+ reference games with relevant mechanics
-    - Recommended design patterns for Unity implementation
-    - Technical considerations and potential challenges
-    - Asset and resource requirements
-  agent: researcher
+    Project plan with timeline, milestones, resource allocation,
+    risk matrix, and complexity assessment (SIMPLE/COMPLEX).
+  agent: project_manager
 
-development_task:
+# ── 策划设计 ─────────────────────────────────────────────────
+system_design_task:
   description: >
-    Based on the research findings, plan and implement {topic}
-    in the Unity project "Not Guilty" located at D:\UnityProjects\Not Guilty.
-    Use the file tools to read existing project structure, create
-    or modify C# scripts, and organize assets as needed.
-    IMPORTANT: High-risk operations (deleting files, modifying
-    .unity scenes, changing ProjectSettings) will require user
-    confirmation — follow the permission prompts.
+    Design core gameplay systems: game loop, progression, economy,
+    combat formulas, and balance parameters. Produce GDD sections
+    implementable in Unity C#.
   expected_output: >
-    Implementation summary containing:
-    - List of files created or modified (with paths)
-    - C# code for new scripts or modifications
-    - Integration notes for existing systems
-    - Any pending items that need manual attention in Unity Editor
+    System design document with gameplay loop, progression models,
+    economy design, balance spreadsheets, and Unity implementation specs.
+  agent: system_designer
+
+level_design_task:
+  description: >
+    Design level layouts, encounter pacing, puzzle structures,
+    difficulty curves, and environmental storytelling points.
+    Include Unity scene organization guidelines.
+  expected_output: >
+    Level design document with layouts, pacing charts, difficulty
+    curves, and Unity scene hierarchy specs.
+  agent: level_designer
+
+narrative_design_task:
+  description: >
+    Craft world lore, plot structure, character arcs, dialogue trees,
+    quest chains, and cutscene scripts. Structure for dialogue system
+    implementation.
+  expected_output: >
+    Narrative document with world bible, plot outline, character profiles,
+    dialogue structures, and quest specifications.
+  agent: narrative_designer
+
+# ── 技术开发 ─────────────────────────────────────────────────
+technical_pipeline_task:
+  description: >
+    Configure render pipeline (URP/HDRP), set up shader libraries,
+    define LOD/quality settings, create asset import presets, and
+    build editor tools. Profile rendering performance.
+  expected_output: >
+    Technical pipeline document with render config, shader library,
+    LOD policy, import presets, and performance baselines.
+  agent: technical_artist
+
+unity_implementation_task:
+  description: >
+    Implement core gameplay systems in Unity C#: player controller,
+    camera, input, save/load, scene management, and event architecture.
+    Integrate all department deliverables.
+  expected_output: >
+    Implementation report with architecture overview, core systems,
+    integration checklist, and performance profiling results.
   agent: unity_developer
 
-summarize_task:
+# ── 美术制作 ─────────────────────────────────────────────────
+art_direction_task:
   description: >
-    Using the research and implementation details, create a
-    comprehensive development report for {topic} in "Not Guilty".
-    Include design rationale, implementation details, and
-    next steps for the team.
+    Define visual identity: style guide, color palettes, proportions,
+    material standards. Establish art pipeline and quality gates.
   expected_output: >
-    A polished markdown report with:
-    - Feature overview and design rationale
-    - Implementation details and code architecture
-    - Testing and validation notes
-    - Next steps and follow-up tasks
-  agent: writer
+    Art direction package with style guide, color palette, material
+    standards, and quality review protocols.
+  agent: art_director
+
+concept_art_task:
+  description: >
+    Create character concepts, environment paintings, prop sheets,
+    mood boards, and key art with production callouts.
+  expected_output: >
+    Concept art portfolio with character sheets, environment concepts,
+    prop designs, and color keys.
+  agent: concept_artist
+
+modeling_task:
+  description: >
+    Create game-ready 3D models with optimized meshes, UVs, PBR
+    textures, and LOD variants meeting Unity import requirements.
+  expected_output: >
+    3D asset package with character/environment/prop models, PBR
+    textures, LODs, and Unity prefab documentation.
+  agent: modeler_3d
+
+animation_task:
+  description: >
+    Create character animations, rigs, blend trees, and Animator
+    Controller state machines. Deliver locomotion, combat, and
+    cinematic animation sets for Unity.
+  expected_output: >
+    Animation package with character rig, locomotion blend tree,
+    combat animations, Animator Controller setup, and IK configs.
+  agent: animator
+
+vfx_task:
+  description: >
+    Create real-time VFX: particle systems (VFX Graph/Shuriken),
+    shader effects, post-processing volumes, and environmental
+    atmosphere effects.
+  expected_output: >
+    VFX package with combat/environment/UI effects, post-processing
+    presets, shader nodes, and performance profiling per effect.
+  agent: vfx_artist
+
+ui_ux_design_task:
+  description: >
+    Design complete UI system: HUD, menus, inventory, dialogue UI,
+    settings, tutorials. Create wireframes, mockups, and interaction
+    flows for Unity UI Toolkit or UGUI.
+  expected_output: >
+    UI/UX package with wireframes, visual mockups, interaction flows,
+    responsive layout specs, and accessibility guidelines.
+  agent: ui_ux_designer
+
+# ── 音频 ─────────────────────────────────────────────────────
+audio_design_task:
+  description: >
+    Create SFX library, music tracks, adaptive music system, 3D
+    spatial audio config, and Audio Mixer setup for Unity.
+  expected_output: >
+    Audio package with SFX library, music list, adaptive music design,
+    spatial audio config, and Unity integration guide.
+  agent: audio_designer
+
+# ── 质量保证 ─────────────────────────────────────────────────
+quality_assurance_task:
+  description: >
+    Execute comprehensive testing: functional, performance, regression,
+    and UX review. Document bugs with severity ratings and gate release.
+  expected_output: >
+    QA report with test coverage, bug list, performance results,
+    and release recommendation (SHIP/NO-SHIP).
+  agent: qa_engineer

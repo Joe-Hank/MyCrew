@@ -1,0 +1,18 @@
+# Audio Crew Tasks — 音频制作阶段
+
+audio_design_task:
+  description: >
+    Create the complete audio experience: sound effects library,
+    music tracks (menu, gameplay, combat, ambient per area),
+    adaptive music system design, 3D spatial audio configuration,
+    and voice direction guidelines. Specify Unity Audio Mixer
+    setup or middleware integration (FMOD/Wwise).
+  expected_output: >
+    Audio design package containing:
+    - Sound effect library organized by category
+    - Music track list with mood/tempo specifications
+    - Adaptive music system design document
+    - 3D spatial audio configuration per scene type
+    - Audio Mixer group hierarchy and snapshot presets
+    - Implementation guide for Unity audio integration
+  agent: audio_designer

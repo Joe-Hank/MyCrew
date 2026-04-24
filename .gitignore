@@ -21,6 +21,13 @@ env/
 
 # Output
 output/*.md
+output/logs/
+
+# Claude Code
+.claude/
+
+# Test cache
+.pytest_cache/
 
 # OS
 .DS_Store

@@ -13,12 +13,16 @@ description = "CrewAI multi-agent workflow template"
 requires-python = ">=3.10"
 dependencies = [
     "crewai[tools]>=1.14.2",   # CrewAI 框架 + 内置工具集
+    "plot>=0.6.5",
     "python-dotenv>=1.0.0",     # 从 .env 文件加载环境变量
 ]
 
-# 注册命令行脚本：安装后可通过 `run_crew` 命令启动
+# 注册命令行脚本
 [project.scripts]
 run_crew = "crewai_workflow.main:run"
+run_simple = "crewai_workflow.main:run_simple"
+run_complex = "crewai_workflow.main:run_complex"
+visualize_flow = "visualize_flow:create_crew_flow_diagram"
 
 # 告诉 hatchling 从 src/ 下查找 Python 包
 # 使用标准 src 布局配置

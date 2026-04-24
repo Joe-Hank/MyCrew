@@ -1,0 +1,35 @@
+# Planning Crew Tasks — 项目管理阶段
+# PM 评估项目范围、制定计划、分配资源
+
+evaluate_project_task:
+  description: >
+    Analyze the game project requirements provided by the user.
+    Evaluate project scope, complexity, team needs, and timeline.
+    Determine whether the project requires a Simple workflow
+    (indie/prototype, small team, short timeline) or a Complex workflow
+    (full production, large team, multiple parallel departments).
+    Output a clear complexity assessment with reasoning.
+  expected_output: >
+    Project evaluation document containing:
+    - Project scope summary
+    - Complexity assessment (SIMPLE or COMPLEX) with reasoning
+    - Required departments and key roles
+    - Estimated timeline and milestone suggestions
+    - Key risks and mitigation strategies
+  agent: project_manager
+
+create_project_plan_task:
+  description: >
+    Based on the project evaluation, create a detailed project plan.
+    Define milestones, sprint structure, department coordination
+    protocols, and deliverable checkpoints. Establish communication
+    channels and quality gates for each phase.
+  expected_output: >
+    Comprehensive project plan containing:
+    - Phase breakdown with milestones and deadlines
+    - Resource allocation per department
+    - Sprint structure and cadence
+    - Cross-department dependency map
+    - Quality gates and review checkpoints
+    - Risk register with mitigation plans
+  agent: project_manager

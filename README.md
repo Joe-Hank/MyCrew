@@ -34,9 +34,27 @@ python -c "from crewai_workflow.main import run; run()"
 
 # 方式三：直接运行
 python src/crewai_workflow/main.py
+
+# 方式四：可视化工作流流程
+python visualize_flow.py
+# 或安装后使用: visualize_flow
 ```
 
 运行结束后，结果将输出到 `output/report.md`。
+
+## 工作流可视化
+
+项目包含了工作流的可视化功能，可以生成流程图显示 Agent 和 Task 的执行顺序：
+
+```bash
+# 生成详细的流程图
+python visualize_flow.py
+```
+
+流程图将保存到 `output/workflow_detailed_flow.png`，显示：
+- Researcher → Unity Developer → Writer 的执行顺序
+- 每个任务分配给对应代理的关系
+- 完整的 Sequential 工作流流程
 
 ## 项目结构
 
