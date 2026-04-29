@@ -22,9 +22,8 @@ from pathlib import Path
 
 from crewai_workflow.path_config import get_allowed_roots, get_flow_paths
 
-# flow → 需要的 MCP 列表
+# flow → 需要的 MCP 列表（通用配置，按需扩展）
 _FLOW_MCPS: dict[str, list[str]] = {
-    "npc_dialogue": ["Unity", "Filesystem"],
     "simple": ["Unity"],
     "complex": ["Unity", "Blender"],
     "complete": ["Unity", "Blender"],
