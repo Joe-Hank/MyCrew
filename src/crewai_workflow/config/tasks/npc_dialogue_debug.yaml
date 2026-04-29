@@ -1,0 +1,88 @@
+# NPC Dialogue + Phi-4 Mini ONNX — Debug Crew 任务
+# 仅在 QA 测试未通过时调用
+#
+# 路由-拆解-组合：
+#   入口路由 — TA 接收 debug 指令包，提取 [TA] 标签指令
+#   出口组合 — Unity Dev 汇总全部修复结果
+
+npc_dialogue_ta_debug_task:
+  description: >
+    【入口路由】接收 QA 调控报告，提取标注给 technical_artist 的修复项。
+
+    ═══ QA 调控报告 ═══
+    {qa_report}
+    ════════════════════
+
+    ═══ 文件清单（强制遵守） ═══
+    {file_manifest}
+    ═══════════════════════════════
+    修复时只能修改清单中列出的文件路径，不得在新路径创建文件。
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+
+    从上方报告中提取标注给 technical_artist / [TA] 的 debug 指令，
+    严格按照修复要求和验收标准执行。
+
+    修复范围：
+    - ONNX 模型加载失败或输出异常
+    - 模型文件路径/格式问题
+    - 量化导致的精度问题
+
+    严格按照 debug 指令执行，不进行额外优化。
+    每项修复记录：问题原因、修复方案、验证方法。
+
+    如果 debug 指令中没有标注给 technical_artist 的项，
+    直接报告"无 TA 相关修复项"并跳过。
+  expected_output: >
+    TA 修复报告：
+    - 逐条对应 debug 指令的修复记录
+    - 每条含：问题原因、修复内容、修改文件、验证方法
+    - 或"无 TA 相关修复项"
+  agent: technical_artist
+
+npc_dialogue_ud_debug_task:
+  description: >
+    【出口组合】接收 QA 调控报告，提取标注给 unity_developer 的修复项，
+    并汇总全部修复结果。
+
+    ═══ QA 调控报告 ═══
+    {qa_report}
+    ════════════════════
+
+    ═══ 文件清单（强制遵守） ═══
+    {file_manifest}
+    ═══════════════════════════════
+    修复时只能修改清单中列出的文件路径，不得在新路径创建文件。
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+
+    从上方报告中提取标注给 unity_developer / [UD] 的 debug 指令，
+    严格按照修复要求和验收标准执行。
+
+    修复范围：
+    - C# 脚本逻辑错误、编译错误
+    - Sentis 推理流程问题
+    - ConversationManager 上下文管理问题
+    - DialogueUIController 连接问题（UI 逻辑归此处）
+
+    严格按照 debug 指令执行，不进行额外优化或重构。
+    每项修复记录：问题原因、修复方案、验证方法。
+
+    最后汇总 TA 修复报告和自身修复报告，输出完整修复清单。
+  expected_output: >
+    Debug 修复汇总报告：
+    - TA 修复项汇总
+    - Unity Dev 修复项明细：
+      每条含：问题原因、修复内容、修改文件、验证方法
+    - 完整修复清单（供 QA 回归测试参考）
+  agent: unity_developer

@@ -1,0 +1,85 @@
+# Phi-4 Mini 对话窗口 — PM 规划阶段
+# PM 作为全局路由 Agent：解析 PRD，拆解为 crew 级指令
+#
+# 路由-拆解-组合：本 Crew 的 PM 是入口路由 + 出口组合的同一 Agent
+# PM 输出的指令将直接下发给 Implementation Crew 和 QA Crew
+
+analyze_and_decompose_task:
+  description: >
+    解析以下项目需求（PRD），拆解为 crew 级执行指令。
+
+    {previous_run_summary}
+
+    如果上方有"上次运行摘要"，你必须：
+    1. 先阅读上次的阶段状态和问题列表
+    2. 对标记为"已修复"的问题，在指令中注明"已修复，需验证"
+    3. 对仍未修复的问题，在对应 agent 的指令中重点标注
+    4. 对上次已完成且无问题的阶段，保持原有指令不变
+    如果没有历史记录，按正常流程规划即可。
+
+    ═══ PRD ═══════════════════════════════════════════════
+    项目：Phi-4 Mini ONNX 对话窗口
+    Unity 项目：{unity_project_root}
+    模型路径：{model_source_root}
+
+    目标：
+    在 Unity 中创建一个独立的对话窗口 UI，用户在输入框中
+    输入文字，由本地运行的 Phi-4 Mini ONNX 模型生成回复并显示
+    在聊天记录中。
+
+    本阶段只做对话窗口和推理功能，不做 NPC 模型、碰撞检测、
+    场景交互触发等游戏逻辑。对话窗口通过简单的按键（如 T 键）
+    打开/关闭即可。
+
+    交付物清单：
+    1. 模型资产 — 从 {model_source_root} 复制以下 3 个文件到 Unity 项目：
+       - {model_source_root}\{model_onnx_subdir}\{model_onnx_filename}（ONNX 模型）
+       - {model_source_root}\tokenizer.json（分词器）
+       - {model_source_root}\config.json（模型配置）
+       （模型已由人工预先导出，TA 只需复制文件，不做转换，不要重命名）
+    2. Phi4Inference.cs — Unity Sentis 推理脚本
+    3. ConversationManager.cs — 多轮对话上下文管理
+    4. DialogueCanvas — 对话 UI 窗口（滚动聊天记录 + 输入框）
+    5. DialogueUIController.cs — UI 控制脚本（开关窗口、发送消息、显示回复）
+    6. 预制体：ChatBubble_Player, ChatBubble_NPC, DialogueCanvas
+    7. 集成验证：所有模块连通可运行
+
+    范围约束（严格遵守）：
+    - 不涉及 NPC 模型、NPC 行为、寻路、状态机
+    - 不涉及碰撞检测、触发器、玩家靠近 NPC 的交互逻辑
+    - 不涉及游戏玩法设计、RPG 系统、战斗系统
+    - 不涉及关卡设计、场景搭建
+    - 不涉及叙事内容创作
+    - 不涉及美术风格定义、概念设计、3D 建模、动画、特效
+    - 不涉及音频设计
+    ═══════════════════════════════════════════════════════
+
+    执行以下分析：
+    1. 确认交付物清单完整性，不增加不减少
+    2. 分析交付物间的依赖关系（如：ONNX 模型必须先于 Sentis 集成）
+    3. 为 Implementation Crew 拆解指令：
+       - technical_artist 的具体任务和验收标准
+       - unity_developer 的具体任务和验收标准
+       - ui_ux_designer 的具体任务和验收标准
+    4. 为 QA Crew 拆解指令：
+       - 明确测试范围（仅功能测试）
+       - 列出必须覆盖的测试场景
+
+    不要做的事：
+    - 不要建议增加功能或系统
+    - 不要提出架构优化方案
+    - 不要评估工时或人力
+    - 不要添加 NPC 交互、碰撞检测等不在 PRD 中的功能
+  expected_output: >
+    项目执行计划：
+    - 交付物确认清单（编号对应）
+    - 依赖关系图（哪个交付物阻塞哪个）
+    - Implementation Crew 指令包：
+      [TA] technical_artist 指令 + 验收标准
+      [UD] unity_developer 指令 + 验收标准
+      [UI] ui_ux_designer 指令 + 验收标准
+    - QA Crew 指令包：
+      测试范围 + 必测场景列表
+    - 执行顺序建议
+  agent: project_manager
+  human_input: true

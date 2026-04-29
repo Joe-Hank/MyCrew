@@ -32,3 +32,4 @@ final_review_task:
     - Post-launch priority list
     - Lessons learned and process improvements
   agent: project_manager
+  human_input: true

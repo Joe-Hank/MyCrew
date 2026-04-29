@@ -1,0 +1,298 @@
+# Phi-4 Mini 对话窗口 — Implementation Crew 任务
+# 顺序执行：TA → Unity Dev → UI/UX → Unity Dev(集成)
+#
+# 路由-拆解-组合：
+#   入口路由 — TA 接收 PM 指令包，提取 [TA] 标签指令并执行
+#   中间执行 — Unity Dev 和 UI/UX 各自提取对应标签指令
+#   出口组合 — Unity Dev 在集成任务中汇总所有产出
+
+model_deployment_task:
+  description: >
+    【入口路由】接收 PM 的指令包，提取 [TA] 标签指令并执行。
+
+    ═══ PM 指令包 ═══
+    {pm_instructions}
+    ═══════════════════
+
+    ═══ 文件清单（强制遵守） ═══
+    {file_manifest}
+    ═══════════════════════════════
+    你只能在上方文件清单中指定的路径创建文件。
+    如果你需要创建清单中未列出的文件，停下并报告，不要自行创建。
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+
+    从上方指令包中提取标注给 technical_artist / [TA] 的指令，
+    严格按照 PM 指定的验收标准执行。如果 PM 指令与下方默认步骤
+    有冲突，以 PM 指令为准。
+
+    默认执行步骤（PM 未特别指定时使用）：
+
+    部署 Phi-4 Mini ONNX 模型到 Unity 项目：
+    ONNX 模型已由人工预先导出，存放在 {model_source_root} 目录中。
+    你不需要做任何模型转换、量化或导出操作。
+
+    ═══ 源文件清单（精确路径，不要猜测或修改文件名） ═══
+    {model_source_root}\{model_onnx_subdir}\{model_onnx_filename}  ← ONNX 模型
+    {model_source_root}\tokenizer.json                              ← 分词器
+    {model_source_root}\config.json                                 ← 模型配置
+    ═══════════════════════════════════════════════════════
+
+    1. 用 list_directory 确认上述 3 个源文件存在（先查根目录，再查子目录）
+    2. 用 filesystem MCP 的 copy_file 将这 3 个文件复制到
+       FILE MANIFEST 指定的目标路径，保持文件名不变：
+       - {model_onnx_filename}（从子目录 {model_onnx_subdir} 复制）
+       - tokenizer.json（从根目录复制）
+       - config.json（从根目录复制）
+    3. 用 list_directory 验证目标目录中 3 个文件已成功复制
+    4. 同时执行 PM 指令中标注给 TA 的其他任务（如创建预制体等）
+
+    严禁事项：
+    - 不要重命名文件（如改成 phi4_mini_int8.onnx 之类）
+    - 不要编造不存在的文件名
+
+    不要做的事：
+    - 不要尝试转换、量化或导出模型
+    - 不要推荐替代模型
+    - 不要设计模型服务架构
+    - 不要修改任何游戏代码
+  expected_output: >
+    模型部署报告：
+    - {model_source_root} 中找到的文件清单
+    - 复制到 Unity 项目的文件清单及目标路径
+    - 验证结果：目标目录 list_directory 输出
+    - TA 其他任务完成情况
+  agent: technical_artist
+
+sentis_and_conversation_task:
+  description: >
+    【中间执行】接收 PM 的指令包，提取 [UD] 标签指令并执行。
+
+    ═══ PM 指令包 ═══
+    {pm_instructions}
+    ═══════════════════
+
+    ═══ 文件清单（强制遵守） ═══
+    {file_manifest}
+    ═══════════════════════════════
+    你只能在上方文件清单中指定的路径创建文件。
+    如果你需要创建清单中未列出的文件，停下并报告，不要自行创建。
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+    从上方指令包中提取标注给 unity_developer / [UD] 的指令，
+    严格按照 PM 指定的验收标准执行。如果 PM 指令与下方默认步骤
+    有冲突，以 PM 指令为准。
+
+    默认执行步骤（PM 未特别指定时使用）：
+
+    在 {unity_project_root} 中实现 Sentis 推理和对话管理。
+
+    ═══ 知识库参考 ═══
+    开始编码前，用 read_file 读取以下知识文件获取 API 参考：
+      {knowledge_base_path}/unity_sentis_api.md
+    该文件包含 Sentis 2.1 的完整 API 用法（ModelLoader、Worker、
+    Tensor、异步推理、资源释放），编写代码时必须遵循其中的 API。
+    如果文件不存在，在报告中标注"需要补充知识：unity_sentis_api"。
+    ═══════════════════
+
+    A. 推理层：
+    1. 确认 Unity Sentis (com.unity.sentis) 已安装
+       用 read_file 读取 Packages/manifest.json 检查
+    2. 用 filesystem MCP 的 write_file 创建 Phi4Inference.cs：
+       写入 FILE MANIFEST 指定的路径
+       必须使用知识文件中的 Sentis API：
+       - ModelLoader.Load(modelAsset) 加载模型
+       - new Worker(model, BackendType.GPUCompute) 创建引擎
+       - worker.Schedule(inputTensor) 执行推理
+       - await output.ReadbackAndCloneAsync() 异步获取结果
+       - 正确释放 Worker 和自建 Tensor
+
+    B. 对话管理：
+    3. 用 filesystem MCP 的 write_file 创建 ConversationManager.cs：
+       写入 FILE MANIFEST 指定的路径
+       功能：
+       - 多轮对话上下文维护
+       - 对话历史记录（最近 N 轮）
+       - 清空/重置对话的公开方法
+
+    4. 测量推理延迟并记录
+
+    不要做的事：
+    - 不要创建 NPC 交互脚本（NpcInteraction）
+    - 不要实现碰撞检测或触发器逻辑
+    - 不要设计游戏架构或插件系统
+    - 不要实现存档/读档
+    - 不要设计 NPC AI 行为系统
+    - 不要创建不在清单中的脚本
+    - 不要猜测 Sentis API，必须使用知识文件中的 API
+  expected_output: >
+    技术实现报告：
+    - Sentis 版本
+    - Phi4Inference.cs 公开 API（方法签名）
+    - ConversationManager.cs 公开 API
+    - 推理延迟数据（ms/response）
+    - 内存占用数据
+  agent: unity_developer
+
+
+dialogue_ui_task:
+  description: >
+    【中间执行】接收 PM 的指令包，提取 [UI] 标签指令并执行。
+
+    ═══ PM 指令包 ═══
+    {pm_instructions}
+    ═══════════════════
+
+    ═══ 文件清单（强制遵守） ═══
+    {file_manifest}
+    ═══════════════════════════════
+    你只能在上方文件清单中指定的路径创建文件。
+    如果你需要创建清单中未列出的文件，停下并报告，不要自行创建。
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+    从上方指令包中提取标注给 ui_ux_designer / [UI] 的指令，
+    严格按照 PM 指定的验收标准执行。如果 PM 指令与下方默认步骤
+    有冲突，以 PM 指令为准。
+
+    默认执行步骤（PM 未特别指定时使用）：
+
+    在 {unity_project_root} 中创建对话 UI 窗口。
+
+    ═══ 知识库参考 ═══
+    开始操作前，用 read_file 读取以下知识文件获取工具使用指南：
+      {knowledge_base_path}/unity_mcp_tools.md
+    该文件包含 Unity MCP 工具（manage_gameobject、manage_components、
+    manage_prefabs、manage_ui）的正确用法和限制。
+    关键规则：manage_ui 仅支持 .uxml/.uss，不支持 Canvas/UGUI；
+    创建根对象时不传 parent 参数；预制体用 manage_prefabs 创建。
+    如果文件不存在，在报告中标注"需要补充知识：unity_mcp_tools"。
+    ═══════════════════
+
+    执行步骤：
+
+    1. 创建 Canvas 根对象（用 manage_gameobject）：
+       action: create, name: "DialogueCanvas"
+       components: [Canvas, CanvasScaler, GraphicRaycaster]
+       不传 parent（根对象）
+       Canvas 设为 Screen Space - Overlay
+
+    2. 在 Canvas 下创建子对象（用 manage_gameobject）：
+       - ChatScrollView: parent="DialogueCanvas"
+         components: [ScrollRect, Image, Mask]
+       - Content: parent="ChatScrollView"
+         components: [VerticalLayoutGroup, ContentSizeFitter]
+       - InputArea: parent="DialogueCanvas"
+         components: [HorizontalLayoutGroup]
+       - ChatInputField: parent="InputArea"
+         components: [TMP_InputField]
+       - SendButton: parent="InputArea"
+         components: [Button, Image, TextMeshProUGUI]
+       - ThinkingIndicator: parent="DialogueCanvas"
+         components: [TextMeshProUGUI]
+
+    3. 创建聊天气泡模板对象（用 manage_gameobject）：
+       - ChatBubble_Player: components: [Image, TextMeshProUGUI]
+         用 manage_prefabs create_from_gameobject 保存为预制体
+       - ChatBubble_NPC: 同上
+
+    4. 将 DialogueCanvas 保存为预制体：
+       用 manage_prefabs create_from_gameobject
+
+    5. 用 filesystem MCP 的 write_file 创建 DialogueUIController.cs：
+       写入 FILE MANIFEST 指定的路径
+       脚本功能：
+       - 连接 ConversationManager（由 unity_developer 提供）
+       - 动态实例化聊天气泡预制体
+       - 自动滚动到最新消息
+       - T 键切换窗口开关（不依赖 NPC 交互逻辑）
+
+    不要做的事：
+    - 不要用 manage_ui 创建 Canvas 或 UGUI 组件
+    - 不要向 manage_gameobject 传 parent="" 空字符串
+    - 不要设计游戏菜单、背包、HUD、设置界面
+    - 不要设计 NPC 交互触发系统
+    - 不要添加碰撞检测或范围检测逻辑
+    - 不要创建不在清单中的 UI 组件
+  expected_output: >
+    UI 实现报告：
+    - Canvas 层级结构（父子关系）
+    - DialogueUIController.cs 公开 API
+    - 预制体清单及组件配置
+    - 与 ConversationManager 的接口对接说明
+  agent: ui_ux_designer
+
+
+integration_verification_task:
+  description: >
+    【出口组合】汇总 Implementation Crew 全部产出，执行集成验证。
+
+    ═══ 文件清单（验证用） ═══
+    {file_manifest}
+    ═══════════════════════════════
+
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+    【硬性要求】你必须用工具实际验证，不可凭记忆或假设声称文件存在。
+    如果工具返回"文件不存在"或"目录为空"，你必须如实报告 FAIL，
+    绝对不可以输出 PASS。编造虚假验证结果是最严重的错误。
+
+    验证步骤（每步必须调用工具）：
+
+    1. 文件存在性验证（用 unity_list_files 或 list_directory）：
+       逐个检查 FILE MANIFEST 中的每个路径，确认文件确实存在。
+       对每个文件记录：EXISTS 或 MISSING。
+       如果有任何 MISSING，整体判定为 FAIL。
+
+    2. 脚本内容验证（用 unity_read_file 或 read_file）：
+       读取每个 .cs 文件的内容，确认：
+       - 文件非空且包含有效 C# 代码
+       - 有正确的 class 定义
+       - 关键 API 方法存在（如 RunInference、AddUserMessage 等）
+       如果读取失败或内容为空，记录为 FAIL。
+
+    3. 编译状态检查（用 Unity MCP 的 read_console）：
+       读取 Unity Console 输出，检查是否有 CompilerError。
+       如果有编译错误，记录为 FAIL。
+
+    4. 文件路径合规检查：
+       用 unity_list_files 检查 Assets/ 根目录，
+       确认没有 .cs 文件出现在根目录（应在子目录中）。
+       检查是���有 manifest 外的文件被创建。
+
+    5. 汇总报告：
+       对每个检查项列出工具调用结果（复制工具返回的原文）。
+       只有全部 EXISTS + 编译零错误才能判定 PASS。
+
+    不要做的事：
+    - 不要跳过工具调用直接写结论
+    - 不要重构已有代码
+    - 不要添加额外功能
+    - 不要添加 NPC 交互、碰撞检测等不在清单中的内容
+  expected_output: >
+    集成验证报告：
+    - 编译状态（pass/fail）
+    - 模块连接验证结果
+    - 冒烟测试结果
+    - 交付物清单逐项确认状态
+    - 发现的集成问题（如有）
+  agent: unity_developer

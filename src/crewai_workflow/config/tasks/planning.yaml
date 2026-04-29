@@ -1,35 +1,52 @@
 # Planning Crew Tasks — 项目管理阶段
-# PM 评估项目范围、制定计划、分配资源
+# 纯 AI 驱动项目：PM 负责任务分解和验收标准，不做人力/工时评估
 
 evaluate_project_task:
   description: >
-    Analyze the game project requirements provided by the user.
-    Evaluate project scope, complexity, team needs, and timeline.
-    Determine whether the project requires a Simple workflow
-    (indie/prototype, small team, short timeline) or a Complex workflow
-    (full production, large team, multiple parallel departments).
-    Output a clear complexity assessment with reasoning.
-  expected_output: >
-    Project evaluation document containing:
-    - Project scope summary
-    - Complexity assessment (SIMPLE or COMPLEX) with reasoning
-    - Required departments and key roles
-    - Estimated timeline and milestone suggestions
-    - Key risks and mitigation strategies
-  agent: project_manager
+    Read the selected task configuration file and extract the concrete
+    deliverables required. This is a pure AI-driven project — do NOT
+    evaluate "team size", "human resource needs", or "timeline".
 
-create_project_plan_task:
-  description: >
-    Based on the project evaluation, create a detailed project plan.
-    Define milestones, sprint structure, department coordination
-    protocols, and deliverable checkpoints. Establish communication
-    channels and quality gates for each phase.
+    Instead, focus on:
+    1. List every concrete output artifact the task file demands
+       (scripts, prefabs, assets, config files, etc.)
+    2. Identify technical dependencies between tasks
+       (e.g., "ONNX model must exist before Unity integration")
+    3. Flag any missing information or ambiguities that need
+       clarification before execution
+    4. Determine execution order based on dependency chain
+
+    IMPORTANT: Do NOT invent additional requirements beyond what
+    the task file specifies. Do NOT propose game design, gameplay
+    features, or architectural patterns unless explicitly asked.
   expected_output: >
-    Comprehensive project plan containing:
-    - Phase breakdown with milestones and deadlines
-    - Resource allocation per department
-    - Sprint structure and cadence
-    - Cross-department dependency map
-    - Quality gates and review checkpoints
-    - Risk register with mitigation plans
+    Task analysis containing:
+    - Numbered list of concrete deliverables
+    - Dependency graph (which task blocks which)
+    - Execution order recommendation
+    - Any ambiguities or missing info flagged for clarification
   agent: project_manager
+  human_input: true
+
+create_execution_checklist_task:
+  description: >
+    Based on the task analysis, create a step-by-step execution
+    checklist that each downstream agent can follow. Each checklist
+    item must be a verifiable action with a clear done-condition.
+
+    Rules:
+    - Each item maps to exactly one deliverable from the analysis
+    - No item should require work outside the task scope
+    - Include file paths and naming conventions where applicable
+    - Define "done" criteria for each item (e.g., "file exists at X",
+      "script compiles without errors", "test passes")
+
+    Do NOT add "nice to have" items. Do NOT expand scope.
+  expected_output: >
+    Execution checklist:
+    - Ordered list of actionable items
+    - Assigned agent for each item
+    - Done-condition for each item
+    - File paths and naming conventions
+  agent: project_manager
+  human_input: true

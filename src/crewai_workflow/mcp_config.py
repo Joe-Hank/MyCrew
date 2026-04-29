@@ -21,6 +21,7 @@ MCP Server 配置中心
 
 import os
 import shutil
+from pathlib import Path
 
 from crewai.mcp.config import MCPServerStdio, MCPServerHTTP
 
@@ -50,10 +51,12 @@ def blender_mcp() -> MCPServerStdio:
 
 
 def unity_mcp() -> MCPServerHTTP:
-    """Unity MCP — 场景编辑、Prefab、构建（本地 HTTP 服务）"""
+    """Unity MCP — 场景编辑���Prefab、构建（本地 HTTP 服务）"""
     port = os.getenv("UNITY_MCP_PORT", "8090")
+    # 用 localhost 而非 127.0.0.1，避免 CrewAI 生成以数字开头的工具名
+    # (OpenAI API 要求 function name 以字母或下划线开头)
     return MCPServerHTTP(
-        url=f"http://127.0.0.1:{port}/mcp",
+        url=f"http://localhost:{port}/mcp",
         cache_tools_list=True,
     )
 
@@ -124,7 +127,14 @@ def tavily_mcp() -> MCPServerStdio | None:
 
 def filesystem_mcp(allowed_dirs: list[str] | None = None) -> MCPServerStdio:
     """Filesystem MCP — 文件读写访问"""
-    dirs = allowed_dirs or [r"D:\UnityProjects\Not Guilty"]
+    if allowed_dirs is None:
+        from crewai_workflow.path_config import get_allowed_roots
+        dirs = get_allowed_roots("npc_dialogue")
+    else:
+        dirs = list(allowed_dirs)
+    knowledge_dir = str(Path(__file__).parent / "knowledge")
+    if knowledge_dir not in dirs:
+        dirs.append(knowledge_dir)
     return MCPServerStdio(
         command=_find_npx(),
         args=["-y", "@modelcontextprotocol/server-filesystem"] + dirs,
@@ -154,29 +164,30 @@ def get_agent_mcps(agent_key: str) -> list:
     """根据 Agent 角色返回其需要的 MCP 列表（跳过未安装/无 Key 的）"""
 
     _mapping = {
-        # 项目管理
-        "project_manager":    [notion_mcp, github_mcp, tavily_mcp],
+        # 项目管理 — PM 通过 human_input 与用户交互，不需要外部 MCP
+        "project_manager":    [],
+        "project_structure_manager": [unity_mcp, filesystem_mcp],
 
-        # 策划团队
-        "system_designer":    [notion_mcp, tavily_mcp],
-        "level_designer":     [unity_mcp, notion_mcp, tavily_mcp],
-        "narrative_designer": [notion_mcp, tavily_mcp],
+        # 策划团队 — 只需文档，不需引擎/搜索
+        "system_designer":    [notion_mcp],
+        "level_designer":     [notion_mcp],
+        "narrative_designer": [notion_mcp],
 
-        # 技术团队
-        "technical_artist":   [unity_mcp, blender_mcp, filesystem_mcp],
-        "unity_developer":    [unity_mcp, github_mcp, filesystem_mcp],
-        "qa_engineer":        [unity_mcp, github_mcp, filesystem_mcp],
+        # 技术团队 — 引擎 + 文件系统 + 联网搜索（查文档）
+        "technical_artist":   [unity_mcp, filesystem_mcp, tavily_mcp],
+        "unity_developer":    [unity_mcp, filesystem_mcp, tavily_mcp],
+        "qa_engineer":        [unity_mcp, filesystem_mcp, tavily_mcp],
 
-        # 美术团队
-        "art_director":       [notion_mcp, figma_mcp, tavily_mcp],
-        "concept_artist":     [comfyui_mcp, figma_mcp, tavily_mcp],
-        "modeler_3d":         [blender_mcp, unity_mcp],
-        "animator":           [blender_mcp, unity_mcp],
-        "vfx_artist":         [unity_mcp, blender_mcp],
-        "ui_ux_designer":     [figma_mcp, unity_mcp],
+        # 美术团队 — 按实际产出需求分配
+        "art_director":       [notion_mcp],
+        "concept_artist":     [comfyui_mcp],
+        "modeler_3d":         [blender_mcp],
+        "animator":           [blender_mcp],
+        "vfx_artist":         [unity_mcp],
+        "ui_ux_designer":     [unity_mcp],
 
         # 音频团队
-        "audio_designer":     [unity_mcp, filesystem_mcp, tavily_mcp],
+        "audio_designer":     [unity_mcp, filesystem_mcp],
     }
 
     factories = _mapping.get(agent_key, [])

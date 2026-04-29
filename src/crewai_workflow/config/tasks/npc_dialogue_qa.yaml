@@ -1,0 +1,106 @@
+# Phi-4 Mini 对话窗口 — QA Crew 任务
+# 仅测试功能实现，不测试美术/音频资产
+#
+# 路由-拆解-组合：
+#   入口路由 — QA Engineer 接收 PM 测试指令，分析测试范围
+#   出口组合 �� PM 审核测试结果，作出 PASS/FAIL 判定
+
+npc_dialogue_functional_test_task:
+  description: >
+    【入口路由】根据 Implementation Crew 的产出执行功能测试。
+
+    ═══ Implementation Crew 产出 ═══
+    {impl_output}
+    ═════════════════════════════════
+    ═══ 文件清单（验证用） ═══
+    {file_manifest}
+    ═══════════════════════════════
+
+    ═══ 路径警告（严格遵守） ═══
+    Unity 项目根目录：{unity_project_root}
+    所有文件操作（创建、读取、复制）必须在此路径下执行。
+    D:\ClaudeData 是 CrewAI 工作目录，绝对不要在此创建 Unity 资产。
+    使用 filesystem MCP 时，路径必须以 {unity_project_root} 开头。
+    ═══════════════════════════════
+
+
+    基于上方产出，验证所有交付物的功能正确性。
+
+    【硬性要求】所有验证必须通过工具调用获取真实数据。
+    不可凭 Implementation Crew 的报告内容直接复述为测试结果。
+    如果工具返回"文件不存在"或"编译错误"，必须如实报告 FAIL。
+    编造虚假测试结果是最严重的错误。
+
+    测试范围（仅限以下）：
+
+    前置验证（必须先完成，任何一项 FAIL 则整体 FAIL，跳过后续）：
+    P1. 文件存在性（用 list_directory 或 unity_list_files）：
+        逐个检查 FILE MANIFEST 中每个文件路径是否存在。
+        在报告中列出每个文件的工具返回结果。
+    P2. 编译状态（用 Unity MCP 的 read_console）：
+        读取 Unity Console，检查 CompilerError。
+        如有编译错误，记录错误内容并判定 FAIL，不继续。
+    P3. 脚本内容非空（用 unity_read_file 或 read_file）：
+        读取每个 .cs 文件前 10 行，确认非空且包含 class 定义。
+
+    前置验证全 PASS 后，执行功能测试：
+    A. 核心流程：
+    1. 按 T 键打开对话窗口
+    2. 输入文字 → 点击发送/回车 → AI 回复出现
+    3. 多轮对话：连续 3+ 轮，验证上下文连贯
+    4. 按 T 键关闭对话窗口
+
+    B. 边界情况：
+    5. 空输入发送
+    6. 超长输入（>500 字符）
+    7. 快速连续发送
+    8. 推理过程中关闭窗口
+
+    C. 性能基准：
+    9. 推理时间（平均值）
+    10. 内存占用（基线、峰值）
+
+    D. 文件路径合规（用 unity_list_files）：
+    11. 检查 Assets/ 根目录没有 .cs 文件
+    12. 检查无 manifest 外的文件被创建
+
+    明确排除：
+    - 不测试 NPC 交互、碰撞检测、范围检测（本项目没有这些功能）
+    - 不评价 UI 视觉设计质量
+    - 不评价 AI 回复内容质量
+    - 不测试不存在的系统
+
+    输出必须包含明确判定：PASS 或 FAIL。
+    FAIL 时，每个失败项必须提供复现步骤和建议修复方向。
+  expected_output: >
+    功能测试报告：
+    - 总体判定：PASS 或 FAIL
+    - 测试用例表：场景 | 输入 | 预期 | 实际 | pass/fail
+    - 性能数据：延迟统计、内存统计
+    - [如 FAIL] Bug 列表：
+      每条含严重级别、复现步骤、预期 vs 实际、建议修复方向
+  agent: qa_engineer
+
+npc_dialogue_qa_review_task:
+  description: >
+    【出口组合】审核 QA 工程师的测试报告，作出最终判定。
+
+    1. 验证测试覆盖率：核心流程 4 项 + 边界 4 项 + 性能 2 项是否全覆盖
+    2. 审核 Bug 严重级别是否合理
+    3. 确认最终判定（PASS / FAIL）
+
+    如果 FAIL：
+    - 将 bug 整理为结构化 debug 指令
+    - 每条标注目标 agent（technical_artist 或 unity_developer）
+    - 不要标注给 ui_ux_designer，UI 逻辑问题归 unity_developer
+
+    如果 PASS：
+    - 整理最终交付物确认清单
+  expected_output: >
+    QA 调控报告：
+    - 确认判定：PASS 或 FAIL
+    - [如 PASS] 最终交付物确认清单
+    - [如 FAIL] 结构化 debug 指令列表：
+      每条含：目标 agent、问题摘要、修复要求、验收标准
+  agent: project_manager
+  human_input: true

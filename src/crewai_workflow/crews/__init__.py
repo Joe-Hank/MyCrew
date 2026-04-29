@@ -5,6 +5,13 @@ from crewai_workflow.crews.registry import (
     build_tech_crew,
     build_audio_crew,
     build_qa_crew,
+    build_qa_functional_crew,
+    build_debug_fix_crew,
+    build_npc_dialogue_structure_crew,
+    build_npc_dialogue_planning_crew,
+    build_npc_dialogue_impl_crew,
+    build_npc_dialogue_qa_crew,
+    build_npc_dialogue_debug_crew,
 )
 
 __all__ = [
@@ -14,4 +21,11 @@ __all__ = [
     "build_tech_crew",
     "build_audio_crew",
     "build_qa_crew",
+    "build_qa_functional_crew",
+    "build_debug_fix_crew",
+    "build_npc_dialogue_structure_crew",
+    "build_npc_dialogue_planning_crew",
+    "build_npc_dialogue_impl_crew",
+    "build_npc_dialogue_qa_crew",
+    "build_npc_dialogue_debug_crew",
 ]

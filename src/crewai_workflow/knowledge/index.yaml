@@ -1,0 +1,26 @@
+# 知识库索引 — Agent 需要参考资料时查阅此目录
+# 存在的文件用 read_file 读取，不存在时向用户请求补充
+#
+# 知识文件路径基于本项目根目录：
+#   src/crewai_workflow/knowledge/<file>
+
+unity_sentis_api:
+  file: unity_sentis_api.md
+  description: "Unity Sentis 2.1 运行时推理 API — ModelLoader、Worker、Tensor、异步推理、资源释放"
+  relevant_agents: [unity_developer]
+
+unity_mcp_tools:
+  file: unity_mcp_tools.md
+  description: "Unity MCP 工具使用指南 — manage_gameobject、manage_components、manage_prefabs、manage_ui 限制"
+  relevant_agents: [ui_ux_designer, unity_developer, technical_artist]
+
+# 未来按需补充：
+# unity_ui_toolkit:
+#   file: unity_ui_toolkit.md
+#   description: "Unity UI Toolkit (.uxml/.uss) 参考"
+#   relevant_agents: [ui_ux_designer]
+#
+# onnx_model_format:
+#   file: onnx_model_format.md
+#   description: "ONNX 模型格式、tokenizer 配置、Phi-4 Mini 模型结构"
+#   relevant_agents: [technical_artist, unity_developer]

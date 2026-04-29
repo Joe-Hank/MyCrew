@@ -1,0 +1,101 @@
+# ═══════════════════════════════════════════════════════════════
+# Harness 全局执行规则配置
+# ═══════════════════════════════════════════════════════════════
+# rule.py 的数据源 — 所有可调参数集中在此文件
+# 逻辑性规则（校验函数、格式化器）在 rule.py 中实现
+
+# ── 执行参数 ──────────────────────────────────────────────────
+execution:
+  max_debug_loops: 3               # 单任务最大 debug 重试次数
+  session_isolation: true          # 每次 agent 调用构建全新 Crew 实例
+  experience_enabled: true         # 启用经验积累系统
+  experience_max_inject: 10        # 注入到 prompt 的最大经验条目数
+
+# ── 模型配置 ──────────────────────────────────────────────────
+models:
+  default: "qwen-plus"
+  plan_agent: "qwen-plus"
+  qa_agent: "qwen-plus"
+
+# ── QA 评分配置 ───────────────────────────────────────────────
+qa:
+  pass_threshold: 0.85             # 总分 >= 此值判定 PASS
+  weights:
+    completeness: 0.40             # 交付物齐全度
+    structural_compliance: 0.25    # 文件路径合规性
+    code_quality: 0.20             # 代码静态检查（仅 .cs/.py）
+    asset_integrity: 0.15          # 文件完整性（大小 > 阈值）
+  # code_quality 不适用时（纯资产文件），权重重分配
+  weights_no_code:
+    completeness: 0.50
+    structural_compliance: 0.30
+    asset_integrity: 0.20
+
+# ── QA 默认阈值 ──────────────────────────────────────────────
+qa_defaults:
+  asset_integrity:
+    min_file_size_bytes: 100       # 文件最小字节数
+  code_quality:
+    # 按文件扩展名定义检查项
+    checks_by_extension:
+      ".cs":
+        - { type: "regex", pattern: "\\bclass\\s+\\w+", label: "class 声明" }
+        - { type: "regex", pattern: "\\busing\\s+[\\w.]+;", label: "using 语句" }
+      ".py":
+        - { type: "regex", pattern: "^(def|class)\\s+\\w+", label: "函数/类定义" }
+        - { type: "regex", pattern: "^(import|from)\\s+\\w+", label: "import 语句" }
+
+# ── PRD Schema 必需字段 ──────────────────────────────────────
+prd_schema:
+  # LLM 草稿必须包含的字段（Step 1）
+  draft_required_fields:
+    - "title"
+    - "description"
+    - "agent"
+    - "deliverables"
+  # 程序化补全后必须包含的字段（Step 2）
+  enriched_required_fields:
+    - "id"
+    - "title"
+    - "description"
+    - "agent"
+    - "crew"
+    - "dependencies"
+    - "priority"
+    - "status"
+    - "deliverables"
+    - "qa_criteria"
+
+# ── 文件类型推断映射 ─────────────────────────────────────────
+file_type_map:
+  ".cs": "csharp"
+  ".py": "python"
+  ".prefab": "prefab"
+  ".unity": "scene"
+  ".asset": "asset"
+  ".shader": "shader"
+  ".cginc": "shader_include"
+  ".uxml": "ui_layout"
+  ".uss": "ui_style"
+  ".json": "config"
+  ".yaml": "config"
+  ".yml": "config"
+  ".onnx": "model"
+  ".png": "texture"
+  ".jpg": "texture"
+  ".fbx": "mesh"
+  ".anim": "animation"
+  ".controller": "animator"
+  ".wav": "audio"
+  ".mp3": "audio"
+  ".ogg": "audio"
+  ".md": "document"
+  ".txt": "document"
+
+# ── 任务状态枚举 ─────────────────────────────────────────────
+valid_task_statuses:
+  - "pending"
+  - "running"
+  - "passed"
+  - "failed"
+  - "skipped"

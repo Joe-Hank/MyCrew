@@ -1,0 +1,40 @@
+# Debug Fix Tasks — 技术团队根据 QA 反馈修复问题
+# 仅在 QA 测试未通过时由 Complete_process flow 调用
+
+technical_debug_fix_task:
+  description: >
+    根据 QA 调控团队提供的 debug 指令，修复技术管线相关问题。
+
+    修复范围：
+    - 渲染管线配置错误
+    - Shader 编译或运行时问题
+    - LOD / 资产导入设置问题
+    - 编辑器工具脚本错误
+
+    严格按照 debug 指令中的修复要求执行，不进行额外优化或重构。
+    每项修复完成后记录：修改了什么、为什么这样改、如何验证。
+  expected_output: >
+    技术管线修复报告：
+    - 逐条对应 debug 指令的修复记录
+    - 每条包含：问题原因、修复方案、修改文件清单、验证方法
+    - 未能修复的项及原因说明
+  agent: technical_artist
+
+unity_debug_fix_task:
+  description: >
+    根据 QA 调控团队提供的 debug 指令，修复 Unity C# 实现相关问题。
+
+    修复范围：
+    - C# 脚本逻辑错误、编译错误
+    - 游戏系统功能缺陷
+    - 场景管理、存档、输入等模块问题
+    - 跨模块集成问题
+
+    严格按照 debug 指令中的修复要求执行，不进行额外优化或重构。
+    每项修复完成后记录：修改了什么、为什么这样改、如何验证。
+  expected_output: >
+    Unity 实现修复报告：
+    - 逐条对应 debug 指令的修复记录
+    - 每条包含：问题原因、修复方案、修改文件清单、验证方法
+    - 未能修复的项及原因说明
+  agent: unity_developer

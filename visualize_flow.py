@@ -128,10 +128,47 @@ def _draw_parallel_bracket(ax, x, y_top, y_bot, label, color="#555555"):
             rotation=90, style="italic")
 
 
+COMPLETE_CREWS = {
+    "QA Functional\nCrew": {
+        "agents": ["QA\nEngineer", "Project\nManager"],
+        "color": "#C0392B",
+        "bg": "#F5B7B1",
+    },
+    "Debug Fix\nCrew": {
+        "agents": ["Technical\nArtist", "Unity\nDeveloper"],
+        "color": "#1ABC9C",
+        "bg": "#D1F2EB",
+    },
+}
+
+NPC_DIALOGUE_CREWS = {
+    "ND Planning\nCrew": {
+        "agents": ["Project\nManager"],
+        "color": "#E74C3C",
+        "bg": "#FADBD8",
+    },
+    "ND Impl\nCrew": {
+        "agents": ["Technical\nArtist", "Unity\nDeveloper", "UI/UX\nDesigner"],
+        "color": "#2980B9",
+        "bg": "#D6EAF8",
+    },
+    "ND QA\nCrew": {
+        "agents": ["QA\nEngineer", "Project\nManager"],
+        "color": "#C0392B",
+        "bg": "#F5B7B1",
+    },
+    "ND Debug\nCrew": {
+        "agents": ["Technical\nArtist", "Unity\nDeveloper"],
+        "color": "#1ABC9C",
+        "bg": "#D1F2EB",
+    },
+}
+
+
 def create_crew_flow_diagram(
     output_path: Optional[Union[str, Path]] = None,
 ) -> Path:
-    fig, axes = plt.subplots(1, 2, figsize=(26, 14))
+    fig, axes = plt.subplots(1, 4, figsize=(50, 14))
     fig.suptitle("Unity Game Dev Workflow Architecture",
                  fontsize=20, fontweight="bold", color="#2C3E50", y=0.97)
 
@@ -236,17 +273,241 @@ def create_crew_flow_diagram(
     _draw_arrow(ax, cx_center, 4.0 - box_h / 2, cx_center, 1.0 + box_h / 2 + 1.7,
                 color="#27AE60", lw=2.5)
 
-    # ── Common Legend ─────────────────────────────────────
-    legend_patches = []
-    for name, info in CREWS.items():
-        clean_name = name.replace("\n", " ")
-        legend_patches.append(mpatches.Patch(color=info["color"], label=clean_name))
+    # ━━━ THIRD: Complete Process Flow ━━━━━━━━━━━━━━━━━━━━━
+    ax = axes[2]
+    ax.set_xlim(-1, 16)
+    ax.set_ylim(-2, 18)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("Complete Process Flow\n(完整生产 — 含确认与 Debug 循环)",
+                 fontsize=14, fontweight="bold", color="#1ABC9C", pad=15)
 
-    fig.legend(handles=legend_patches, loc="lower center", ncol=6,
-               fontsize=10, framealpha=0.9, title="Crew Groups",
+    cp_center = 7.5
+
+    # Phase 1: Planning
+    phase_y = 16.0
+    ax.text(cp_center, phase_y + 1.7, "阶段 1: 项目规划 (PM)",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+    _draw_crew_box(ax, cp_center, phase_y, box_w, box_h,
+                   crew_keys[0], crew_data[0])
+
+    # Pause indicator
+    pause_y = phase_y - box_h / 2 - 0.5
+    ax.text(cp_center, pause_y, "|| 用户确认",
+            ha="center", va="center", fontsize=8, fontweight="bold",
+            color="#E67E22",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF9E7", edgecolor="#E67E22", lw=1.5))
+
+    # Arrow to Design
+    _draw_arrow(ax, cp_center, pause_y - 0.4, cp_center, 12.0 + box_h / 2 + 0.3,
+                color="#E74C3C", lw=2.5)
+
+    # Phase 2: Design
+    phase_y = 12.0
+    ax.text(cp_center, phase_y + 1.7, "阶段 2: 策划设计",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+    _draw_crew_box(ax, cp_center, phase_y, box_w, box_h,
+                   crew_keys[1], crew_data[1])
+
+    pause_y = phase_y - box_h / 2 - 0.5
+    ax.text(cp_center, pause_y, "|| 用户确认",
+            ha="center", va="center", fontsize=8, fontweight="bold",
+            color="#E67E22",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF9E7", edgecolor="#E67E22", lw=1.5))
+
+    # Arrow to Production
+    _draw_arrow(ax, cp_center, pause_y - 0.4, cp_center, 7.5 + box_h / 2 + 0.3,
+                color="#2E86C1", lw=2.5)
+
+    # Phase 3: Parallel Production (Art + Tech + Audio)
+    phase_y = 7.5
+    ax.text(cp_center, phase_y + 1.7, "阶段 3: 并行生产",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+
+    prod_indices = [2, 3, 4]  # Art, Tech, Audio
+    n3 = len(prod_indices)
+    total_w3 = n3 * (box_w + 0.5) - 0.5
+    p3_positions = []
+    for j, ci in enumerate(prod_indices):
+        bx = cp_center - total_w3 / 2 + box_w / 2 + j * (box_w + 0.5)
+        p3_positions.append(bx)
+        _draw_crew_box(ax, bx, phase_y, box_w, box_h,
+                       crew_keys[ci], crew_data[ci])
+
+    _draw_parallel_bracket(ax, cp_center - total_w3 / 2 - 0.5,
+                           phase_y + box_h / 2, phase_y - box_h / 2,
+                           "parallel", "#8E44AD")
+
+    pause_y = phase_y - box_h / 2 - 0.5
+    ax.text(cp_center, pause_y, "|| 用户确认",
+            ha="center", va="center", fontsize=8, fontweight="bold",
+            color="#E67E22",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF9E7", edgecolor="#E67E22", lw=1.5))
+
+    # Arrow to QA
+    _draw_arrow(ax, cp_center, pause_y - 0.4, cp_center, 3.0 + box_h / 2 + 0.3,
+                color="#27AE60", lw=2.5)
+
+    # Phase 4: QA Functional
+    phase_y = 3.0
+    ax.text(cp_center, phase_y + 1.7, "阶段 4: 功能测试 (仅测功能)",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+
+    qa_func_info = COMPLETE_CREWS["QA Functional\nCrew"]
+    _draw_crew_box(ax, cp_center, phase_y, box_w, box_h,
+                   "QA Functional\nCrew", qa_func_info)
+
+    # PASS / FAIL branching
+    pass_x = cp_center - 3.5
+    fail_x = cp_center + 3.5
+    branch_y = phase_y - box_h / 2 - 0.8
+
+    ax.text(pass_x, branch_y, "PASS -> 输出",
+            ha="center", va="center", fontsize=9, fontweight="bold",
+            color="#27AE60",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#D5F5E3", edgecolor="#27AE60", lw=2))
+
+    _draw_arrow(ax, cp_center - 0.5, phase_y - box_h / 2, pass_x + 0.8, branch_y + 0.3,
+                color="#27AE60", lw=2)
+
+    # FAIL → Debug Fix
+    debug_info = COMPLETE_CREWS["Debug Fix\nCrew"]
+    debug_y = branch_y - 1.8
+    _draw_crew_box(ax, fail_x, debug_y, box_w, 2.0,
+                   "Debug Fix\nCrew", debug_info, show_agents=True)
+
+    ax.text(fail_x, branch_y, "FAIL",
+            ha="center", va="center", fontsize=9, fontweight="bold",
+            color="#C0392B",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5B7B1", edgecolor="#C0392B", lw=2))
+
+    _draw_arrow(ax, cp_center + 0.5, phase_y - box_h / 2, fail_x - 0.5, branch_y + 0.3,
+                color="#C0392B", lw=2)
+    _draw_arrow(ax, fail_x, branch_y - 0.3, fail_x, debug_y + 1.0 + 0.1,
+                color="#C0392B", lw=2)
+
+    # Debug → loop back to QA
+    loop_x = fail_x + box_w / 2 + 0.8
+    ax.annotate("", xy=(cp_center + box_w / 2 + 0.1, phase_y),
+                xytext=(loop_x, debug_y),
+                arrowprops=dict(arrowstyle="-|>", color="#1ABC9C", lw=2,
+                                connectionstyle="arc3,rad=-0.4"),
+                zorder=5)
+    ax.text(loop_x + 0.3, (debug_y + phase_y) / 2, "回归测试\n(最多3轮)",
+            ha="left", va="center", fontsize=7, color="#1ABC9C",
+            fontweight="bold", fontstyle="italic")
+
+    # ━━━ FOURTH: NPC Dialogue Flow ━━━━━━━━━━━━━━━━━━━━━━━
+    ax = axes[3]
+    ax.set_xlim(-1, 16)
+    ax.set_ylim(-2, 18)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("NPC Dialogue Flow\n(Phi-4 Mini ONNX — 精简专用 5 Agent)",
+                 fontsize=14, fontweight="bold", color="#2980B9", pad=15)
+
+    nd_keys = list(NPC_DIALOGUE_CREWS.keys())
+    nd_data = list(NPC_DIALOGUE_CREWS.values())
+    nd_center = 7.5
+
+    # Phase 1: Planning
+    phase_y = 15.5
+    ax.text(nd_center, phase_y + 1.7, "阶段 1/3: PM 路由拆解",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+    _draw_crew_box(ax, nd_center, phase_y, box_w, box_h,
+                   nd_keys[0], nd_data[0])
+
+    pause_y = phase_y - box_h / 2 - 0.5
+    ax.text(nd_center, pause_y, "|| 用户确认",
+            ha="center", va="center", fontsize=8, fontweight="bold",
+            color="#E67E22",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF9E7", edgecolor="#E67E22", lw=1.5))
+
+    _draw_arrow(ax, nd_center, pause_y - 0.4, nd_center, 10.5 + box_h / 2 + 0.3,
+                color="#E74C3C", lw=2.5)
+
+    # Phase 2: Implementation
+    phase_y = 10.5
+    ax.text(nd_center, phase_y + 1.7, "阶段 2/3: 实现 (TA->UDev->UI->UDev)",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+    _draw_crew_box(ax, nd_center, phase_y, box_w + 1.5, box_h,
+                   nd_keys[1], nd_data[1])
+
+    pause_y = phase_y - box_h / 2 - 0.5
+    ax.text(nd_center, pause_y, "|| 用户确认",
+            ha="center", va="center", fontsize=8, fontweight="bold",
+            color="#E67E22",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF9E7", edgecolor="#E67E22", lw=1.5))
+
+    _draw_arrow(ax, nd_center, pause_y - 0.4, nd_center, 5.5 + box_h / 2 + 0.3,
+                color="#2980B9", lw=2.5)
+
+    # Phase 3: QA
+    phase_y = 5.5
+    ax.text(nd_center, phase_y + 1.7, "阶段 3/3: 功能测试",
+            ha="center", va="bottom", fontsize=10, fontweight="bold", color="#7F8C8D")
+    _draw_crew_box(ax, nd_center, phase_y, box_w, box_h,
+                   nd_keys[2], nd_data[2])
+
+    # PASS / FAIL
+    pass_x = nd_center - 3.5
+    fail_x = nd_center + 3.5
+    branch_y = phase_y - box_h / 2 - 0.8
+
+    ax.text(pass_x, branch_y, "PASS -> 输出",
+            ha="center", va="center", fontsize=9, fontweight="bold",
+            color="#27AE60",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#D5F5E3", edgecolor="#27AE60", lw=2))
+    _draw_arrow(ax, nd_center - 0.5, phase_y - box_h / 2, pass_x + 0.8, branch_y + 0.3,
+                color="#27AE60", lw=2)
+
+    # FAIL → Debug
+    debug_y = branch_y - 1.8
+    _draw_crew_box(ax, fail_x, debug_y, box_w, 2.0,
+                   nd_keys[3], nd_data[3], show_agents=True)
+
+    ax.text(fail_x, branch_y, "FAIL",
+            ha="center", va="center", fontsize=9, fontweight="bold",
+            color="#C0392B",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#F5B7B1", edgecolor="#C0392B", lw=2))
+    _draw_arrow(ax, nd_center + 0.5, phase_y - box_h / 2, fail_x - 0.5, branch_y + 0.3,
+                color="#C0392B", lw=2)
+    _draw_arrow(ax, fail_x, branch_y - 0.3, fail_x, debug_y + 1.0 + 0.1,
+                color="#C0392B", lw=2)
+
+    # Debug → loop back
+    loop_x = fail_x + box_w / 2 + 0.8
+    ax.annotate("", xy=(nd_center + box_w / 2 + 0.1, phase_y),
+                xytext=(loop_x, debug_y),
+                arrowprops=dict(arrowstyle="-|>", color="#1ABC9C", lw=2,
+                                connectionstyle="arc3,rad=-0.4"),
+                zorder=5)
+    ax.text(loop_x + 0.3, (debug_y + phase_y) / 2, "回归测试\n(最多3轮)",
+            ha="left", va="center", fontsize=7, color="#1ABC9C",
+            fontweight="bold", fontstyle="italic")
+
+    # Excluded agents note
+    ax.text(nd_center, -1.2,
+            "排除: System/Level/Narrative Designer, Art Director,\n"
+            "Concept Artist, 3D Modeler, Animator, VFX Artist, Audio Designer",
+            ha="center", va="center", fontsize=7, color="#95A5A6",
+            fontstyle="italic")
+
+    # ── Common Legend ─────────────────────────────────────
+    all_crew_info = {**CREWS, **COMPLETE_CREWS, **NPC_DIALOGUE_CREWS}
+    seen_colors = set()
+    legend_patches = []
+    for name, info in all_crew_info.items():
+        if info["color"] not in seen_colors:
+            seen_colors.add(info["color"])
+            clean_name = name.replace("\n", " ")
+            legend_patches.append(mpatches.Patch(color=info["color"], label=clean_name))
+
+    fig.legend(handles=legend_patches, loc="lower center", ncol=8,
+               fontsize=9, framealpha=0.9, title="Crew Groups",
                title_fontsize=11, bbox_to_anchor=(0.5, 0.01))
 
-    plt.tight_layout(rect=[0, 0.05, 1, 0.93])
+    plt.tight_layout(rect=[0, 0.06, 1, 0.93])
 
     # ── Save ──────────────────────────────────────────────
     if output_path is None:

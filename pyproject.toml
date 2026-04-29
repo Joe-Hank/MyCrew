@@ -22,6 +22,9 @@ dependencies = [
 run_crew = "crewai_workflow.main:run"
 run_simple = "crewai_workflow.main:run_simple"
 run_complex = "crewai_workflow.main:run_complex"
+run_complete = "crewai_workflow.main:run_complete"
+run_npc_dialogue = "crewai_workflow.main:run_npc_dialogue"
+run_harness = "crewai_workflow.main:run_harness"
 visualize_flow = "visualize_flow:create_crew_flow_diagram"
 
 # 告诉 hatchling 从 src/ 下查找 Python 包
