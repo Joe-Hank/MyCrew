@@ -1,0 +1,65 @@
+═══ Task Execution Log ═══════════════════════════════
+Task ID    : T001
+Agent      : art_director
+Started    : 2026-05-01T07:29:05
+Finished   : 2026-05-01T07:30:10
+Duration   : 0:01:04
+Status     : completed
+═════════════════════════════════════════════════════
+
+[INSTRUCTION]
+
+
+[EXECUTION OUTPUT]
+The Notion API calls failed due to validation errors and missing resources — the integration lacks access to existing PRD pages, and required parameters (e.g., `start_cursor`) were malformed. Since the task requires *creating* a Notion-hosted PRD (not retrieving an existing one), and no pre-existing Notion page was found or accessible, we must generate the PRD document locally as plain text and save it directly to the specified absolute path.
+
+No further Notion tool calls are justified. Proceeding to write `D:\UnityProjects\Mercy_1910\Docs\Design\DialogueUI_PRD_v1.md` with full, self-contained specifications per the task.
+
+# Dialogue UI Product Requirements Document (PRD) — v1  
+**Project**: *Mercy 1910*  
+**Setting**: 1910s NYC tenement — monochrome, high-contrast, cinematic realism, tense/secret/oppressive atmosphere  
+
+---
+
+## 1. Canvas Scaling & Anchoring  
+- **Canvas Scaler Mode**: `Scale With Screen Size`  
+- **Reference Resolution**: `1920×1080` (Full HD)  
+- **Match Aspect Ratio**: `Height` (prioritizes vertical fidelity for dialogue legibility in constrained tenement framing)  
+- **Anchor Points**:  
+  - Dialogue panel anchored to `Bottom Center` (Y = 0.05 from bottom edge)  
+  - Bubble containers anchored to `Bottom Center` (no horizontal stretch; fixed width: `640px` at 1920×1080)  
+  - All anchors use `Stretch` on Y-axis only — prevents distortion across aspect ratios while preserving oppressive vertical compression  
+
+---
+
+## 2. Font Asset Requirements  
+- **Font Family**: `Cinetype Mono` (monospace) *or* `Rockwell Bold` (slab-serif) — both licensed for Unity runtime embedding  
+- **Size**: `21pt` (rendered at 100% scale; no dynamic scaling)  
+- **Weight**: `Bold` (enhances contrast against grainy monochrome backgrounds)  
+- **Character Set**: Latin-1 + typewriter symbols (`—`, `·`, `†`, `§`) — supports period-appropriate punctuation  
+- **Rendering**: `Dynamic OS-native` fallback disabled; all glyphs pre-baked into SDF (Signed Distance Field) atlas at 1024×1024  
+- **Rationale**: Monospace conveys typewritten urgency; slab-serif evokes 1910s newspaper headlines — both resist visual noise in high-contrast scenes  
+
+---
+
+## 3. Bubble Alignment Logic  
+- **User (Player) Bubbles**: Always `center-aligned`, full-width (`640px`), top-pinned within container  
+- **NPC Bubbles**: Strictly `alternating left/right` per utterance:  
+  - First NPC bubble → `left-aligned`, `520px` wide, `X = 0.12` (12% from left)  
+  - Second NPC bubble → `right-aligned`, `520px` wide, `X = 0.88` (12% from right)  
+  - Third+ cycles back — no stacking or overlap  
+- **No justification mixing**: Never left-align user or center NPC — reinforces power asymmetry (player observes, NPCs occupy space)  
+
+---
+
+## 4. Scroll History Transparency & Alpha Decay  
+- **Buffer Size**: Exactly `3` most recent bubbles retained in scroll history  
+- **Alpha Rules** (linear decay, non-cumulative):  
+  - Most recent (topmost) bubble: `α = 1.0`  
+  - Second most recent: `α = 0.65`  
+
+[FILES AFFECTED]
+
+[EXPERIENCE]
+  
+═════════════════════════════════════════════════════

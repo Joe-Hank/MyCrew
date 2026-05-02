@@ -18,15 +18,11 @@ backstory: >
 model: "qwen-turbo"
 tools:
   preset: "web"
-mcps: ["comfyui"]
+mcps: ["comfyui", "filesystem"]
 permission_mode: "read_only"
 max_iter: 3
 
 constraints:
-  - "不要自行扩展需求范围"
-  - "不要创建不在交付物清单中的文件"
-  - "不要修改不在当前任务范围内的文件"
-  - "工具调用失败 2 次后停止重试，如实报告"
   - "不要创建额外的角色设计、环境绘画或风格探索"
 
 skills: ["concept_art", "character_design", "environment_painting", "visual_reference"]

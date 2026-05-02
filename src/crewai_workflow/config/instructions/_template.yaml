@@ -157,10 +157,7 @@ options:
 
   # ── 权限管理 ────────────────────────────────────────────
 
-  # flow 名称 — 用于 preflight 检查和权限路由
-  # 默认: "simple"
-  # 对应 project_paths.yaml 中的 flows 配置
-  # flow_name: "simple"
+  # 以下为权限管理相关参数
 
   # 删除操作是否需要确认
   # 默认: true

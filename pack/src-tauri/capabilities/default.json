@@ -1,0 +1,24 @@
+{
+  "identifier": "default",
+  "description": "Default capabilities for MyCrew Desktop",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-set-title",
+    "core:webview:default",
+    "shell:allow-spawn",
+    "shell:allow-kill",
+    "shell:allow-stdin-write",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "mycrew-backend",
+          "sidecar": true
+        }
+      ]
+    }
+  ]
+}

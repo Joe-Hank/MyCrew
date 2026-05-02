@@ -1,0 +1,158 @@
+# ═══════════════════════════════════════════════════════════════
+#  CrewAI Workflow — 指令文件模板
+# ═══════════════════════════════════════════════════════════════
+#
+#  使用方法:
+#    1. 复制本文件到 config/instructions/ 下，按项目命名
+#       例: config/instructions/dialogue_system.yaml
+#       或: config/instructions/20260429_NotGuilty/dialogue_ui.yaml
+#    2. 填写下方各区域
+#    3. 启动 main.py → 选择该文件 → 自动执行
+#
+#  执行链路:
+#    本文件 → Planner(LLM 拆解为 PRD) → Harness(状态机调度)
+#            → CrewFactory(按 PRD 逐任务构建 Crew) → QA(程序化验收)
+#
+
+# ═══════════════════════════════════════════════════════════════
+#  第一部分: 备注区（仅供人阅读，不影响执行）
+# ═══════════════════════════════════════════════════════════════
+
+notes:
+  author: "SOLO_SLOW"                # 作者
+  created: "2026-04-30"               # 创建日期，例: 2026-04-29
+  version: "v1.0"               # 指令版本，例: v1.0
+  status: "draft"           # draft / ready / archived
+  description: |
+    构建一个基于时代背景和视觉风格的对话UI，接通LLM-Unity插件，实现用户与LLM的沉浸式交流体验。
+    
+
+# ═══════════════════════════════════════════════════════════════
+#  第二部分: 核心指令区（Planner 的主要输入）
+# ══════════════════════════════════════════════════════
+
+# 项目名称 — 用于输出目录命名和日志标识
+# 格式: 简短英文，下划线连接，例: npc_dialogue, inventory_system
+# 如果不填，Harness 会从文件名自动推导
+project_name: "Mercy_LLMImport"
+
+# 项目目标 — 一句话说明最终要交付什么
+# Planner 会基于此理解全局意图
+objective: |
+    构建一个基于时代背景和视觉风格的对话UI，接通LLM-Unity插件，实现用户与LLM的沉浸式交流体验。
+      -时代背景：1910年代，工业革命后期，美国纽约，贫民区
+      -视觉风格：简洁、黑白、高对比度、电影摄影、现实主义、紧张、秘密、压抑。
+    需要在Unity场景内实现对话UI，且此UI使用T键显示、隐藏。包含一条位于底部的输入框，一个对话窗口（类似微信，背景透明，文本泡泡颜色可调）。
+    当玩家焦点在输入框时，回车键发送输入文本（不允许空值，最大400字符）
+    玩家或NPC的历史文本显示在上侧的对话窗口中，默认显示最近三条，新的对话历史从下向上冒泡，文本泡泡向上滚动并降低可见度（这三条历史的可见度系统可调）。
+    提供脚本方法，用于禁止输入框发送文本。
+      -对话框位于屏幕下侧，宽度占屏幕80%，高度根据内容自适应，默认1行高度，字体21号字，整体对话UI不超67%高度（允许根据实际设计进行改变）
+      -对话系统中，用户的文本和NPC回复需要区分显示，用户文本居中对齐，NPC回复可以左对齐，也可以右对齐（双NPC设定）
+      -此版本对话UI，用户输入的文本正常居中展示，NPC回复左右循环展示。
+    将NPCAgent接入对话系统，玩家输入文本后，NPCAgent根据输入生成回复并显示在对话窗口中。
+
+# 核心授权路径
+Rights:
+  - path: "D:/UnityProjects/Mercy_1910"
+    description: "游戏根目录"
+
+# 范围约束 — 明确"不要做的事"
+# Planner 会将这些约束传递给每个子任务的 agent
+# 写得越具体越好，防止 agent 发散
+scope_constraints:
+  - "不涉及复杂的环境设计，仅执行对话UI的构建"
+
+# 技术要求 — 对实现方式的硬性要求
+# 如果没有特殊要求可留空列表 []
+technical_requirements:
+
+# 依赖说明 — 本项目依赖的前置条件或外部资源
+# 告诉 Planner 哪些东西已经存在，不需要重新创建
+dependencies_context:
+  - "Unity 项目已搭建，已加载LLM for Unity插件"
+  - "已配置好LLM，已有一个LLMNPC实例：LLMAgent_Policeman"
+  - "设计文档中已明确对话UI的视觉风格和交互细节"
+  - "如有需要，可以参考插件说明https://github.com/undreamai/LLMUnity?tab=readme-ov-file#quick-start，了解如何调用插件接口"
+  - "已实现一个简单的对话管理器LLMChatManager，负责处理玩家输入、调用NPCAgent生成回复、更新对话窗口显示等逻辑。"
+  - "已有设置好的Canvas，可根据需求更改配置或新建Canvas来承载对话UI元素。"
+  - "视觉设计规范文档已创建, 在D:/UnityProjects/Mercy_1910/Assets/DesignDocs/UI/DialogueUI_Spec_1910s.md"
+
+
+# ═══════════════════════════════════════════════════════════════
+#  第三部分: 可选参数（覆盖默认配置，不填则使用 rule.yaml 默认值）
+# ══════════════════════════════════
+
+options:
+
+  # ── 路径配置 ────────────────────────────────────────────
+  # 覆盖 project_paths.yaml 中的默认路径
+
+  # Unity 项目根目录（agent 读写文件的根路径）
+  # 默认: project_paths.yaml → defaults → unity_project_root
+  unity_project_root: "D:\\UnityProjects\\Mercy_1910"
+
+  # 权限白名单 — agent 只能访问这些目录下的文件，其它路径可以向用户询问是否授权访问
+  # 默认: [unity_project_root]
+  allowed_roots:
+    - "D:\\UnityProjects\\Mercy_1910"
+    - "D:\\ComfyUI\\resources\\ComfyUI\\output"
+
+  # ── 执行参数 ────────────────────────────────────────────
+
+  # 单任务最大 debug 重试次数（QA 未通过时自动修复的轮数）
+  # 默认: 3    范围: 0-10    0 表示不自动修复，QA 失败直接暂停
+  max_debug_loops: 2
+
+  # 会话隔离 — 每次 agent 调用是否构建全新 Crew 实例
+  # true: 每个任务独立（推荐，避免上下文污染）
+  # false: 共享 CrewAI 内存（实验性）
+  session_isolation: true
+
+  # ── 经验系统 ────────────────────────────────────────────
+
+  # 是否启用经验积累 — agent 执行后写入经验，后续任务可参考
+  # 默认: true
+  experience_enabled: true
+
+  # 注入到 agent prompt 的最大历史经验条目数
+  # 默认: 10    范围: 0-50    0 等同于禁用经验注入
+  experience_max_inject: 10
+
+  # ── 模型配置 ────────────────────────────────────────────
+  # 覆盖 agent 使用的 LLM 模型
+  # plan_agent_model: "qwen-plus"
+  # qa_agent_model: "qwen-plus"
+
+  # ── QA 验收配置 ─────────────────────────────────────────
+
+  # QA 通过阈值 — 加权总分 >= 此值判定 PASS
+  # 默认: 0.85    范围: 0.0-1.0
+  # 降低阈值可加快迭代速度，但交付质量下降
+  qa_pass_threshold: 0.85
+
+  # QA 维度权重 — 四个维度之和必须为 1.0
+  # qa_weights:
+  #   completeness: 0.40          # 交付物齐全度（文件是否都生成了）
+  #   structural_compliance: 0.25 # 路径合规性（文件是否在正确目录下）
+  #   code_quality: 0.20          # 代码静态检查（仅 .cs/.py 文件）
+  #   asset_integrity: 0.15       # 文件完整性（大小 > 阈值，非空文件）
+
+  # 纯资产任务的权重（当交付物不含代码文件时自动启用）
+  qa_weights_no_code:
+    completeness: 0.50
+    structural_compliance: 0.30
+    asset_integrity: 0.20
+
+  # ── 权限管理 ────────────────────────────────────────────
+
+  # 删除操作是否需要确认
+  # 默认: true
+  require_confirm_on_delete: true
+
+  # 高风险操作是否需要确认（如覆盖已有文件）
+  # 默认: true
+  require_confirm_on_high_risk: true
+
+  # 单次批量操作最大文件数
+  # 默认: 20
+  # max_files_per_batch: 20

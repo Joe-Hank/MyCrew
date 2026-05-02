@@ -1,34 +1,7 @@
-# 全局路径配置 — 每个任务流程在此定义关联路径
-# flow 启动时加载此文件，注入到 task 的 {variable} 模板中
-#
-# 新增流程时，在 flows 下添加对应 key，定义该流程用到的所有路径。
-# allowed_roots 用于权限管理和 filesystem MCP 的目录白名单。
+# 环境级配置（与具体项目无关）
+# 项目路径（unity_project_root、allowed_roots）必须在指令文件 options 中指定，不在此处设默认值。
 
-defaults:
-  unity_project_root: "D:\\UnityProjects\\Not Guilty"
-
-flows:
-  npc_dialogue:
-    unity_project_root: "D:\\UnityProjects\\Not Guilty"
-    model_source_root: "D:\\model\\Phi-4 Mini"
-    model_onnx_subdir: "ONNE-Output"
-    model_onnx_filename: "model.onnx"
-    allowed_roots:
-      - "D:\\UnityProjects\\Not Guilty"
-      - "D:\\model\\Phi-4 Mini"
-
-  # 通用流程（simple/complex/complete）使用 defaults
-  simple:
-    unity_project_root: "D:\\UnityProjects\\Not Guilty"
-    allowed_roots:
-      - "D:\\UnityProjects\\Not Guilty"
-
-  complex:
-    unity_project_root: "D:\\UnityProjects\\Not Guilty"
-    allowed_roots:
-      - "D:\\UnityProjects\\Not Guilty"
-
-  complete:
-    unity_project_root: "D:\\UnityProjects\\Not Guilty"
-    allowed_roots:
-      - "D:\\UnityProjects\\Not Guilty"
+# 工具输出目录 — Filesystem MCP 需要读取这些目录以完成文件投递
+tool_output_dirs:
+  comfyui: "D:\\ComfyUI\\resources\\ComfyUI\\output"
+  blender: "D:\\Steam\\steamapps\\common\\Blender"

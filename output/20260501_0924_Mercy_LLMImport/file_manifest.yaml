@@ -1,0 +1,89 @@
+project_root: D:\UnityProjects\Mercy_1910
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: art_director
+    deliverables:
+    - relative_path: Assets/DesignDocs/UI/DialogueUI_Spec_1910s.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\DesignDocs\UI\DialogueUI_Spec_1910s.md
+      type: document
+      status: pending
+    status: passed
+  T002:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Assets/Resources/UI/Textures/ChatBubble_User.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Textures\ChatBubble_User.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Textures/ChatBubble_NPC_Left.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Textures\ChatBubble_NPC_Left.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Textures/ChatBubble_NPC_Right.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Textures\ChatBubble_NPC_Right.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Textures/InputField_BG.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Textures\InputField_BG.png
+      type: texture
+      status: pending
+    status: pending
+  T003:
+    agent: ui_ux_designer
+    deliverables:
+    - relative_path: Assets/Prefabs/UI/DialogueUI_Canvas.prefab
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Prefabs\UI\DialogueUI_Canvas.prefab
+      type: prefab
+      status: pending
+    - relative_path: Assets/Scripts/UI/Generated/DialogueUI_Structure.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\UI\Generated\DialogueUI_Structure.cs
+      type: csharp
+      status: pending
+    status: pending
+  T004:
+    agent: unity_developer
+    deliverables:
+    - relative_path: Assets/Scripts/Managers/LLMChatManager.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\Managers\LLMChatManager.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Scripts/UI/DialogueUI_Behaviour.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\UI\DialogueUI_Behaviour.cs
+      type: csharp
+      status: pending
+    status: pending
+  T005:
+    agent: technical_artist
+    deliverables:
+    - relative_path: Assets/Prefabs/UI/DialogueUI_Canvas.prefab
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Prefabs\UI\DialogueUI_Canvas.prefab
+      type: prefab
+      status: pending
+    - relative_path: Assets/Resources/UI/Materials/ChatBubble_User.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Materials\ChatBubble_User.mat
+      type: file
+      status: pending
+    - relative_path: Assets/Resources/UI/Materials/ChatBubble_NPC_Left.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Materials\ChatBubble_NPC_Left.mat
+      type: file
+      status: pending
+    - relative_path: Assets/Resources/UI/Materials/ChatBubble_NPC_Right.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Materials\ChatBubble_NPC_Right.mat
+      type: file
+      status: pending
+    - relative_path: Assets/Resources/UI/Materials/InputField_BG.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Materials\InputField_BG.mat
+      type: file
+      status: pending
+    status: pending
+  T006:
+    agent: narrative_designer
+    deliverables:
+    - relative_path: Assets/Documentation/Integration/LLM_DialogueUI_Integration_Guide.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Documentation\Integration\LLM_DialogueUI_Integration_Guide.md
+      type: document
+      status: pending
+    status: pending

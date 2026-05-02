@@ -1,0 +1,222 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-05-01T08:01:05'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-01T08:01:05'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Define visual style and UI layout specification for 1910s NYC dialogue UI
+  description: 'Based on the era (1910s industrial NYC贫民区), define precise visual
+    guidelines: monochrome palette, high-contrast filmic treatment, realism with tension/secrecy
+    tone. Specify exact UI layout: bottom-aligned input field (80% width), adaptive-height
+    chat window (max 67% screen height), text bubble alignment rules (user=center,
+    NPC=alternating left/right), font size (21pt), transparency levels, and fade/scroll
+    behavior for history items (3 visible, upward scroll + alpha decay). Output as
+    Notion document.'
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/DesignDocs/UI/DialogueUI_VisualSpec_1910s.notion
+    type: file
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/DesignDocs/UI/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any Unity assets or code
+  - Do not design background environments or 3D scenes
+  - Do not specify technical implementation details like C# logic or shader code
+- id: T002
+  title: Design UI mockups for dialogue system components
+  description: 'Generate production-ready reference images for all UI elements: input
+    field (focused/unfocused states), chat bubbles (user center-aligned, NPC left/right
+    variants), background transparency effect, scroll/fade animation frames, and full-screen
+    composition showing 3-message history. Strictly follow monochrome, high-contrast,
+    cinematic realism style from art director spec. Output PNGs at 2x resolution.'
+  agent: concept_artist
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/Art/UI/Dialogue/InputField_Mockup.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/ChatBubble_User_Center.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/ChatBubble_NPC_Left.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/ChatBubble_NPC_Right.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/FullScreen_Composition.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 5
+    structural_compliance:
+      target_dir: Assets/Art/UI/Dialogue/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate 3D models or animations
+  - Do not write any code or Unity assets
+  - Do not deviate from monochrome, high-contrast, filmic realism style
+- id: T003
+  title: Implement Unity UI Toolkit dialogue interface with T-key toggle
+  description: 'Create a responsive UI Toolkit-based dialogue system in Unity: Canvas
+    with Overlay render mode, anchored bottom layout (80% width), auto-resizing chat
+    window (max 67% height), centered input field (21pt font), and dynamically generated
+    chat bubbles. Implement T-key toggle (show/hide), Enter-to-submit (with 400-char
+    limit & empty check), and scroll/fade behavior for last 3 messages. Use UI Toolkit
+    styling to match monochrome high-contrast aesthetic. Do not integrate LLM yet.'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/UI/LLMChatUI.cs
+    type: csharp
+  - path: Assets/Prefabs/UI/LLMChatUI.prefab
+    type: prefab
+  - path: Assets/Resources/UI/LLMChatUI.uxml
+    type: ui_layout
+  - path: Assets/Resources/UI/LLMChatUI.uss
+    type: ui_style
+  qa_criteria:
+    completeness:
+      required_files: 4
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement LLM integration or NPC response logic
+  - Do not modify existing LLMUnity plugin files
+  - Do not create UGUI-based implementation (must use UI Toolkit)
+- id: T004
+  title: Develop dialogue manager script connecting player input to LLMNPC
+  description: 'Implement C# script that bridges UI input with existing LLMUnity infrastructure:
+    accept text from LLMChatUI, validate non-empty & <=400 chars, call LLMNPC (LLMAgent_Policeman)
+    via LLMUnity API, receive response asynchronously, and forward result to UI for
+    display. Include public method to disable input submission. Follow plugin docs
+    at https://github.com/undreamai/LLMUnity?tab=readme-ov-file#quick-start. Integrate
+    with existing LLMChatManager.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/Managers/LLMChatManager.cs
+    type: csharp
+  - path: Assets/Scripts/Managers/LLMChatManagerEditor.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 2
+    structural_compliance:
+      target_dir: Assets/Scripts/Managers/
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not reimplement LLMUnity plugin or modify its source
+  - Do not create new LLM model or training pipeline
+  - Do not design new NPC characters beyond using existing LLMAgent_Policeman
+- id: T005
+  title: Configure UI Toolkit styling to match 1910s monochrome film aesthetic
+  description: 'Apply precise visual styling to UI Toolkit elements: set grayscale
+    color scheme with high-contrast ratios, add subtle film grain texture overlay,
+    configure text bubbles with variable alpha decay per message, implement upward
+    scrolling animation with easing, and ensure all interactive states (focus/hover)
+    maintain monochrome integrity. Use Unity''s UI Toolkit USS to enforce contrast
+    compliance and cinematic tension feel.'
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T003
+  - T001
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Resources/UI/LLMChatUI.uss
+    type: ui_style
+  - path: Assets/Art/UI/Dialogue/FilmGrain_Texture.png
+    type: texture
+  - path: Assets/Scripts/Utilities/ContrastValidator.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 3
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate new concept art or mockups
+  - Do not modify core UI Toolkit runtime assemblies
+  - Do not introduce color outside grayscale spectrum
+- id: T006
+  title: Integrate and validate full dialogue flow with LLMNPC
+  description: Connect implemented UI and manager scripts to existing LLMAgent_Policeman
+    instance. Verify T-key toggle works, input submission triggers LLM call, responses
+    appear in correct bubble alignment (alternating NPC sides), history scrolls upward
+    with fade, and disable-input method functions. Confirm max height constraint (67%)
+    and width (80%) are respected across resolutions. Test with sample inputs matching
+    1910s NYC context.
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies:
+  - T003
+  - T004
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Tests/Integration/LLMChatFlowTest.cs
+    type: csharp
+  - path: Assets/Tests/Integration/LLMChatFlowTestReport.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 2
+    structural_compliance:
+      target_dir: Assets/Tests/Integration/
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify production scripts during validation
+  - Do not generate new assets or documentation
+  - Do not retrain or reconfigure LLM models
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

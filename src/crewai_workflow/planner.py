@@ -7,15 +7,19 @@ Planner — Plan Agent 封装
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
-from crewai import Agent, Crew, LLM, Process, Task
+from crewai import Agent, Crew, Process, Task
 
+from crewai_workflow.agent_matcher import (
+    normalize_agent_name,
+    ALIAS_MAP,
+    STANDARD_AGENTS,
+)
 from crewai_workflow.experience import ExperienceStore
 from crewai_workflow.rule import (
     UNIVERSAL_AGENT_RULES,
@@ -27,6 +31,21 @@ from crewai_workflow.rule import (
 )
 
 CONFIG_DIR = Path(__file__).parent / "config"
+PLAN_AGENT_YAML = CONFIG_DIR / "agents" / "plan_maker.yaml"
+
+
+def _load_plan_agent_config() -> dict:
+    """加载 Plan Agent 配置（从独立 YAML）"""
+    if PLAN_AGENT_YAML.exists():
+        with open(PLAN_AGENT_YAML, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    # 回退默认值
+    return {
+        "role": "Plan Maker",
+        "goal": "将原始指令拆解为结构化的任务列表",
+        "backstory": "你是一个任务拆解专家，精通将复杂需求分解为可独立执行的子任务。",
+        "model": "qwen-plus",
+    }
 
 
 @dataclass
@@ -45,18 +64,22 @@ _PLAN_AGENT_SYSTEM = """\
 你是一个任务拆解专家。你的职责是：
 1. 阅读原始 YAML 指令文件，理解任务意图
 2. 将任务拆解为多个可独立执行的子任务
-3. 为每个子任务指定负责的 agent
+3. 为每个子任务指定负责的 agent（根据 agent 能力匹配）
 4. 定义子任务之间的依赖关系
 5. 列出每个子任务的交付物（具体文件路径）
 
 你只输出 YAML 格式的任务列表，不输出其他内容。
 
-可用的 agent 角色（只能从中选择）：
-  project_manager, project_structure_manager,
-  system_designer, level_designer, narrative_designer,
-  technical_artist, unity_developer, qa_engineer,
-  art_director, concept_artist, modeler_3d, animator,
-  vfx_artist, ui_ux_designer, audio_designer
+## 可用 Agent 及其能力（只能从中选择，必须严格匹配名称）
+
+{agent_table}
+
+## 关键分配规则（必须遵守）
+
+1. 生成图像（PNG/JPG/贴图）→ 必须使用 comfyui_agent（唯一拥有 ComfyUI MCP 的 agent）
+2. 创建 3D 模型（FBX/OBJ/BLEND）→ 必须使用 modeler_3d（唯一拥有 Blender MCP 的 agent）
+3. project_manager 不拥有任何创作工具，禁止分配给它创建文件/生成资产的任务
+4. agent 名称必须完全匹配（如下划线、拼写必须一致）
 
 {rules}
 """
@@ -68,6 +91,8 @@ _PLAN_TASK_TEMPLATE = """\
 ```yaml
 {instruction}
 ```
+
+{preflight_section}
 
 {experience_section}
 
@@ -124,6 +149,7 @@ class Planner:
         project_name: str,
         user_feedback: str = "",
         previous_draft: dict | None = None,
+        preflight_context: str = "",
     ) -> PRDGenerationResult:
         """生成 PRD — 可携带历史反馈实现迭代改进"""
 
@@ -161,14 +187,28 @@ class Planner:
                 f"```yaml\n{yaml.dump(previous_draft, allow_unicode=True)}\n```"
             )
 
+        preflight_section = ""
+        if preflight_context:
+            preflight_section = (
+                "## 文件系统现状（预检结果，必须参考）\n"
+                "以下是交付物路径的实际状态。已存在的文件不需要重新生成，"
+                "请跳过或调整对应任务。\n"
+                f"```\n{preflight_context}\n```"
+            )
+
         task_prompt = _PLAN_TASK_TEMPLATE.format(
             instruction=instruction_text,
+            preflight_section=preflight_section,
             experience_section=experience_section,
             feedback_section=feedback_section,
         )
 
         # Step 1: LLM 生成草稿
-        raw_output = self._call_plan_agent(task_prompt)
+        system_prompt = _PLAN_AGENT_SYSTEM.format(
+            agent_table=self._build_agent_capability_table(),
+            rules=UNIVERSAL_AGENT_RULES,
+        )
+        raw_output = self._call_plan_agent(task_prompt, system_prompt)
         draft_tasks = self._parse_yaml_output(raw_output)
 
         # 校验草稿
@@ -189,6 +229,19 @@ class Planner:
         if not valid_full:
             warnings.extend(errors_full)
 
+        # 验证所有 agent 名称是否有效
+        invalid_agents = []
+        for task in prd.get("tasks", []):
+            agent = task.get("agent", "")
+            if agent not in STANDARD_AGENTS:
+                invalid_agents.append(f"{task.get('id', '?')}: '{agent}'")
+
+        if invalid_agents:
+            warnings.append(
+                f"发现无效的 Agent 名称: {', '.join(invalid_agents)}\n"
+                f"可用的 Agent: {', '.join(sorted(STANDARD_AGENTS))}"
+            )
+
         # 收集需要创建的目录
         folders = self._extract_folders(prd.get("tasks", []))
 
@@ -198,21 +251,64 @@ class Planner:
             warnings=warnings,
         )
 
-    def _call_plan_agent(self, task_prompt: str) -> str:
+    @staticmethod
+    def _build_agent_capability_table() -> str:
+        """从 config/agents/*.yaml 自动生成 Agent 能力表"""
+        agents_dir = Path(__file__).parent / "config" / "agents"
+        if not agents_dir.exists():
+            return "| agent 名称 | 能力说明 | 拥有的工具/MCP |\n|---|---|---|"
+
+        rows = []
+        for yaml_file in sorted(agents_dir.glob("*.yaml")):
+            if yaml_file.name == "plan_maker.yaml":
+                continue
+            try:
+                with open(yaml_file, "r", encoding="utf-8") as f:
+                    cfg = yaml.safe_load(f) or {}
+            except Exception:
+                continue
+
+            agent_key = yaml_file.stem
+            display_name = cfg.get("display_name", cfg.get("name", agent_key))
+            desc = cfg.get("description", "") or cfg.get("role", "") or ""
+            # 截取第一句作为简短描述
+            if isinstance(desc, str):
+                desc = desc.split("\n")[0].strip()[:60]
+            if not desc:
+                desc = cfg.get("goal", "")[:60]
+
+            # MCP 列表
+            mcps = cfg.get("mcps", [])
+            mcp_text = ", ".join(f"{m} MCP" for m in mcps) if mcps else "无"
+
+            # 工具 preset
+            preset = cfg.get("tools", {}).get("preset", "")
+            if preset == "web":
+                tools_text = f"{mcp_text}, 联网工具" if mcps else "联网工具"
+            elif preset == "read":
+                tools_text = f"{mcp_text}, 文件读取" if mcps else "文件读取"
+            elif preset == "full_file":
+                tools_text = f"{mcp_text}, 文件读写" if mcps else "文件读写"
+            else:
+                tools_text = mcp_text
+
+            rows.append(f"| {agent_key} | {desc} | {tools_text} |")
+
+        header = "| agent 名称 | 能力说明 | 拥有的工具/MCP |\n|---|---|---|"
+        return header + "\n" + "\n".join(rows)
+
+    def _call_plan_agent(self, task_prompt: str, system_prompt: str) -> str:
         """调用 Plan Agent (CrewAI) 生成草稿"""
-        llm = LLM(
-            model=f"dashscope/{self._config.plan_agent_model}",
-            base_url=os.environ.get("OPENAI_API_BASE", ""),
-            api_key=os.environ.get("OPENAI_API_KEY", ""),
-        )
+        cfg = _load_plan_agent_config()
+        model = cfg.get("model", self._config.plan_agent_model)
+
+        from crewai_workflow.llm_factory import make_llm
+        llm = make_llm(model)
 
         agent = Agent(
-            role="Plan Maker",
-            goal="将原始指令拆解为结构化的任务列表",
-            backstory=(
-                "你是一个任务拆解专家，精通将复杂需求分解为可独立执行的子任务。"
-                "你只输出 YAML 格式的任务列表。"
-            ),
+            role=cfg.get("role", "Plan Maker"),
+            goal=cfg.get("goal", "将原始指令拆解为结构化的任务列表"),
+            backstory=system_prompt,
             llm=llm,
             verbose=False,
         )
@@ -278,6 +374,15 @@ class Planner:
         for i, task in enumerate(draft_tasks):
             tid = f"T{i + 1:03d}"
 
+            # 标准化 agent 名称（使用 agent_matcher 模块）
+            raw_agent = task.get("agent", "")
+            agent = normalize_agent_name(raw_agent)
+
+            # 基于交付物类型纠正明显的 agent 误分配
+            agent = self._correct_agent_by_deliverables(
+                agent, task.get("deliverables", []), task.get("description", "")
+            )
+
             # 转换 deliverables 为结构化格式
             raw_deliverables = task.get("deliverables", [])
             deliverables = []
@@ -302,14 +407,14 @@ class Planner:
                     deps.append(dep)
 
             # 自动生成 qa_criteria
-            qa_criteria = self._build_qa_criteria(deliverables, task.get("agent", ""))
+            qa_criteria = self._build_qa_criteria(deliverables, agent)
 
             enriched_tasks.append({
                 "id": tid,
                 "title": task.get("title", f"Task {i + 1}"),
                 "description": task.get("description", ""),
-                "agent": task.get("agent", ""),
-                "crew": self._infer_crew(task.get("agent", "")),
+                "agent": agent,
+                "crew": self._infer_crew(agent),
                 "dependencies": deps,
                 "priority": i + 1,
                 "status": "pending",
@@ -343,6 +448,57 @@ class Planner:
         }
 
         return prd
+
+    @staticmethod
+    def _correct_agent_by_deliverables(agent: str, deliverables: list, description: str) -> str:
+        """
+        基于交付物类型和任务描述纠正 agent 误分配。
+
+        规则：
+        - 交付物含 .png/.jpg/.jpeg 且描述含生成/创建图像关键词 → comfyui_agent
+        - 交付物含 .fbx/.obj/.blend 且描述含 3D/建模关键词 → modeler_3d
+        - 仅当分配给无创作能力的 agent 时才纠正
+        """
+        NON_CREATIVE_AGENTS = frozenset([
+            "project_manager", "project_structure_manager",
+            "system_designer", "level_designer", "narrative_designer",
+            "qa_engineer", "art_director",
+        ])
+
+        if agent not in NON_CREATIVE_AGENTS:
+            return agent
+
+        paths = []
+        for d in deliverables:
+            if isinstance(d, str):
+                paths.append(d.lower())
+            elif isinstance(d, dict):
+                paths.append(d.get("path", "").lower())
+
+        desc_lower = description.lower()
+
+        IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".tga")
+        MODEL_EXTS = (".fbx", ".obj", ".blend", ".glb", ".gltf")
+
+        has_image = any(p.endswith(IMAGE_EXTS) for p in paths)
+        has_model = any(p.endswith(MODEL_EXTS) for p in paths)
+
+        IMAGE_KEYWORDS = ("生成图", "生成贴图", "comfyui", "图像生成", "generate image", "texture generation", "广告")
+        MODEL_KEYWORDS = ("3d", "建模", "模型", "blender", "mesh", "fbx")
+
+        desc_suggests_image = any(k in desc_lower for k in IMAGE_KEYWORDS)
+        desc_suggests_model = any(k in desc_lower for k in MODEL_KEYWORDS)
+
+        if has_model and desc_suggests_model:
+            return "modeler_3d"
+        if has_image and desc_suggests_image:
+            return "comfyui_agent"
+        if has_model:
+            return "modeler_3d"
+        if has_image and not desc_suggests_model:
+            return "comfyui_agent"
+
+        return agent
 
     @staticmethod
     def _build_qa_criteria(deliverables: list[dict], agent: str) -> dict:
@@ -395,12 +551,14 @@ class Planner:
             "qa_engineer": "qa_crew",
             "art_director": "art_crew",
             "concept_artist": "art_crew",
+            "comfyui_agent": "art_crew",
             "modeler_3d": "art_crew",
             "animator": "art_crew",
             "vfx_artist": "art_crew",
             "ui_ux_designer": "impl_crew",
             "audio_designer": "audio_crew",
         }
+        # 如果 agent 不在映射中，默认到 impl_crew
         return crew_map.get(agent, "impl_crew")
 
     @staticmethod

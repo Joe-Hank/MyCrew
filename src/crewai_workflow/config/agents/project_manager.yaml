@@ -25,10 +25,6 @@ permission_mode: "read_only"
 max_iter: 3
 
 constraints:
-  - "不要自行扩展需求范围"
-  - "不要创建不在交付物清单中的文件"
-  - "不要修改不在当前任务范围内的文件"
-  - "工具调用失败 2 次后停止重试，如实报告"
   - "不要估算时间线、人力或冲刺速度，只做任务分解"
 
 skills: ["task_decomposition", "dependency_analysis", "checklist_generation", "requirement_parsing"]

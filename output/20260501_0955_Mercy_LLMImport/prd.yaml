@@ -1,0 +1,267 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-05-01T09:56:16'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-01T09:56:16'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Define visual style and UI layout specification for 1910s NYC dialogue UI
+  description: 'Create a precise visual design specification document for the dialogue
+    UI, reflecting the 1910s industrial New York City setting: black-and-white, high-contrast,
+    cinematic, realistic, tense, secretive, oppressive. Specify exact dimensions (80%
+    screen width, max 67% height), font size (21pt), text alignment rules (user=center,
+    NPC=alternating left/right), bubble transparency/visibility decay behavior for
+    last 3 messages, and input field placement at bottom. Output must be compatible
+    with Unity UGUI implementation.'
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/DesignDocs/UI/DialogueUI_Spec_1910s_v1.0.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/DesignDocs/UI/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any Unity assets or code
+  - Do not generate images or textures
+  - Do not define technical integration logic
+- id: T002
+  title: Generate black-and-white cinematic UI asset references (input field, speech
+    bubbles)
+  description: 'Using ComfyUI, generate 3 high-fidelity reference images for key UI
+    elements: (1) minimalist black-and-white input field with subtle grunge texture,
+    (2) transparent speech bubble for user (centered), (3) transparent speech bubble
+    for NPC (left-aligned, distinct styling). All must match the 1910s NYC cinematic
+    realism style: high contrast, film grain, no color, restrained geometry. Use prompts
+    emphasizing ''1910s New York tenement'', ''industrial typography'', ''Kubrick
+    lighting'', ''photographic realism''. Save as PNG with alpha channel.'
+  agent: concept_artist
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/DesignRefs/UI/Dialogue_InputField_Ref.png
+    type: texture
+  - path: Assets/DesignRefs/UI/Dialogue_Bubble_User_Ref.png
+    type: texture
+  - path: Assets/DesignRefs/UI/Dialogue_Bubble_NPC_Ref.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 3
+    structural_compliance:
+      target_dir: Assets/DesignRefs/UI/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate full UI mockups — only isolated element references
+  - Do not output PSD or layered files — only PNG with alpha
+  - Do not use color or modern UI aesthetics
+- id: T003
+  title: Implement responsive dialogue UI canvas and prefab structure in Unity
+  description: 'Create a new Canvas (Screen Space - Overlay) configured for dynamic
+    scaling. Build a prefab ''DialogueUI'' containing: (1) a RectTransform-based bottom-aligned
+    input field (80% width, auto-height, 21pt font), (2) a scrollable vertical LayoutGroup
+    for message history (max 3 visible entries), (3) UI elements for speech bubbles
+    with configurable color/tint and fade-out animation on scroll. Ensure all anchors
+    and pivots are set for responsive behavior. Place prefab in Assets/Prefabs/UI/'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T001
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI.prefab
+    type: prefab
+  - path: Assets/Scenes/DialogueUI_TestScene.unity
+    type: scene
+  qa_criteria:
+    completeness:
+      required_files: 2
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not write C# logic — only UI hierarchy and layout
+  - Do not integrate LLM plugin or NPC agents
+  - Do not modify existing Canvas — create new one
+- id: T004
+  title: Develop DialogueUIController C# script with T-key toggle and input validation
+  description: 'Write a Unity C# script ''DialogueUIController.cs'' that: (1) toggles
+    visibility of the DialogueUI prefab using ''T'' key, (2) captures keyboard input
+    in the input field, (3) validates submission: rejects empty strings and enforces
+    400-character limit, (4) provides public method ''DisableInput()'' to block submission,
+    (5) emits event ''OnMessageSubmitted(string)'' when valid input is sent. Script
+    must be attached to DialogueUI prefab root and use UnityEvent for extensibility.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/UI/DialogueUIController.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Scripts/UI/
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement NPC response logic or LLM calls
+  - Do not handle message display or bubble rendering — only input flow
+  - Do not hardcode UI element references — use serialized fields
+- id: T005
+  title: Implement message history manager with bubble visibility decay
+  description: 'Write a Unity C# script ''DialogueHistoryManager.cs'' that: (1) receives
+    messages via OnMessageSubmitted, (2) stores message role (''user''/''npc'') and
+    text, (3) dynamically instantiates speech bubble UI elements in the history container,
+    (4) implements upward-scrolling ''bubble rise'' animation with linear fade-out
+    (alpha from 1.0 → 0.0 over 3 entries), (5) enforces maximum 3 visible messages
+    at once, (6) supports alternating NPC alignment (left/right) per message. Must
+    integrate with DialogueUIController events.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T003
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/UI/DialogueHistoryManager.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Scripts/UI/
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not call LLM or interact with LLMUnity plugin
+  - Do not implement text parsing or NLP — only display logic
+  - Do not modify CanvasScaler or resolution settings
+- id: T006
+  title: Integrate LLMUnity plugin with DialogueUI via LLMChatManager extension
+  description: 'Extend the existing ''LLMChatManager'' to connect player input to
+    ''LLMAgent_Policeman''. Implement: (1) subscription to DialogueUIController.OnMessageSubmitted,
+    (2) forwarding non-empty input to LLMAgent_Policeman.GenerateResponseAsync(),
+    (3) receiving reply and passing it to DialogueHistoryManager.AddNPCMessage(),
+    (4) handling async failure states with fallback UI feedback. Verify integration
+    works with existing LLMUnity setup and preconfigured agent.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T004
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/Managers/LLMChatManager.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Scripts/Managers/
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not reimplement LLMUnity plugin — only consume its API
+  - Do not modify LLMAgent_Policeman prefab or configuration
+  - Do not add new LLM models or training data
+- id: T007
+  title: Configure and assign UI elements in DialogueUI prefab with scripts
+  description: 'Open DialogueUI.prefab and assign all required references: attach
+    DialogueUIController and DialogueHistoryManager scripts to root GameObject; wire
+    up serialized fields including InputField, SubmitButton, HistoryContainer RectTransform,
+    speech bubble prefabs, and font assets. Set initial values: input field placeholder,
+    default bubble colors (white for user, gray for NPC), fade duration = 1.2s, max
+    visible messages = 3. Save prefab with all connections intact.'
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T003
+  - T004
+  - T005
+  priority: 7
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI.prefab
+    type: prefab
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Prefabs/UI/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not write new code or shaders
+  - Do not change prefab hierarchy structure — only assign references
+  - Do not adjust Canvas render mode — keep Screen Space - Overlay
+- id: T008
+  title: Validate full dialogue UI workflow in test scene with T-key and message flow
+  description: 'Load DialogueUI_TestScene.unity and verify end-to-end functionality:
+    (1) pressing ''T'' shows/hides UI, (2) typing and Enter submits valid text, (3)
+    empty/overlength inputs are rejected, (4) submitted text appears centered in history,
+    (5) NPC reply appears with alternating alignment, (6) history scrolls upward with
+    fade, (7) DisableInput() blocks submission. Document pass/fail per criterion with
+    screenshots.'
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies:
+  - T007
+  - T006
+  priority: 8
+  status: pending
+  deliverables:
+  - path: Assets/Reports/QA/DialogueUI_Workflow_QA_20260430.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Reports/QA/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify any code or assets during QA — only observe and report
+  - Do not simulate LLM responses — use actual LLMAgent_Policeman
+  - Do not test unrelated systems (e.g., movement, audio)
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

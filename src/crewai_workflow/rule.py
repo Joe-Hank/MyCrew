@@ -57,6 +57,9 @@ class ExecutionConfig:
         code_quality=0.0,
         asset_integrity=0.20,
     ))
+    # 路径配置 — 指令文件的 options 可覆盖 project_paths.yaml
+    unity_project_root: str = ""
+    allowed_roots: list[str] = field(default_factory=list)
 
 
 def load_execution_config(path: str | Path | None = None) -> ExecutionConfig:
@@ -370,9 +373,7 @@ UNIVERSAL_AGENT_RULES = """\
 全局纪律（所有 Agent 必须遵守）：
 1. 严格聚焦当前 Task 的具体要求，不得自行扩展需求范围
 2. 工具调用失败 2 次后停止重试，如实记录失败原因
-3. 不创建不在交付物清单中的文件
-4. 不修改不在当前任务范围内的文件
-5. 知识库文件不存在时标注"需要补充知识"并继续
-6. 联网工具不可用时标注"需要联网查询"并继续
-7. 执行完成后必须按返回格式输出报告
-8. 每次执行后总结一条关键经验教训"""
+3. 知识库文件不存在时标注"需要补充知识"并继续
+4. 联网工具不可用时标注"需要联网查询"并继续
+5. 执行完成后必须按返回格式输出报告
+6. 每次执行后总结一条关键经验教训"""

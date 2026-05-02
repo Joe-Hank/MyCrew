@@ -1,0 +1,218 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-05-01T08:27:26'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-01T08:27:26'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Define visual style and UI layout specification for 1910s NYC贫民区 dialogue
+    UI
+  description: 'Based on the era (1910s industrial NYC slums) and visual style (monochrome,
+    high-contrast, cinematic, realistic, tense, secretive, oppressive), define precise
+    UI layout specs: canvas anchoring, input field position/size/font (21pt, centered),
+    chat window proportions (80% width, ≤67% height), bubble alignment rules (user=center,
+    NPC=alternating left/right), opacity/scrolling behavior for history (3 most recent,
+    fade-up scroll), and T-key toggle behavior. Output a formal spec document referencing
+    Unity UGUI constraints.'
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/Documentation/UI_Dialogue_Spec_1910s_Monochrome.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Documentation/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any Unity assets or code
+  - Do not design textures or icons — only layout, behavior, and stylistic rules
+  - Do not modify existing LLMUnity plugin or LLMChatManager logic
+- id: T002
+  title: 'Design monochrome, high-contrast UI assets: input field background, chat
+    bubble textures, and canvas overlay'
+  description: 'Generate production-ready PNG assets for the dialogue UI: (1) transparent-but-visible
+    input field background (subtle grunge texture, grayscale), (2) two chat bubble
+    variants (left-aligned and right-aligned) with adjustable tint support (base monochrome,
+    alpha-channel preserved), (3) optional semi-transparent canvas overlay to enhance
+    contrast. All must be 2x resolution, power-of-two dimensions, and compatible with
+    Unity UGUI Image components.'
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/Resources/UI/Dialogue/Textures/InputField_BG.png
+    type: texture
+  - path: Assets/Resources/UI/Dialogue/Textures/Bubble_Left.png
+    type: texture
+  - path: Assets/Resources/UI/Dialogue/Textures/Bubble_Right.png
+    type: texture
+  - path: Assets/Resources/UI/Dialogue/Textures/Canvas_Overlay.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 4
+    structural_compliance:
+      target_dir: Assets/Resources/UI/Dialogue/Textures/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate 3D models or animations
+  - Do not output PSD or layered files — only flattened PNGs with alpha
+  - Do not include text or placeholder copy in the images
+- id: T003
+  title: Implement Unity UGUI-based dialogue UI prefab with T-key toggle, input validation,
+    and scrollable history
+  description: 'Create a fully functional Unity Prefab named ''DialogueUI.prefab''
+    under Assets/Prefabs/UI/. It must: (1) use Canvas with Screen Space - Overlay
+    mode, anchored to bottom; (2) respond to ''T'' key press to Show/Hide; (3) contain
+    InputField at bottom (80% width, 1-line default, max 400 chars, reject empty submit);
+    (4) contain ScrollView + Content for chat history with vertical layout group and
+    content size fitter; (5) support dynamic bubble instantiation (centered for player,
+    alternating left/right for NPCs); (6) enforce visibility fade for older messages
+    (last 3 visible, older ones scrolled out with decreasing alpha). Use only UGUI
+    components — no UI Toolkit.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI.prefab
+    type: prefab
+  - path: Assets/Scripts/UI/DialogueUIController.cs
+    type: csharp
+  - path: Assets/Scripts/UI/ChatBubble.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 3
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not integrate LLM calls or network logic — only UI structure and interaction
+  - Do not modify or replace existing LLMChatManager — this UI is a separate view
+    layer
+  - Do not add animation timelines or Animator Controllers
+- id: T004
+  title: Integrate DialogueUI with LLMChatManager and LLMNPC agent via scriptable
+    API
+  description: 'Extend the existing LLMChatManager to bind the new DialogueUI prefab:
+    (1) expose public methods EnableInput(), DisableInput(), ClearHistory(), AddMessage(string
+    text, bool isPlayer); (2) subscribe to InputField''s onSubmit event to trigger
+    LLM call only when input is non-empty; (3) route LLMNPC response (LLMAgent_Policeman)
+    into AddMessage() with isPlayer=false; (4) ensure message history respects alternating
+    alignment and fade rules. Verify integration works in Play Mode using the existing
+    LLMUnity setup.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/Managers/LLMChatManager.cs
+    type: csharp
+  - path: Assets/Scenes/Test_DialogueUI.unity
+    type: scene
+  qa_criteria:
+    completeness:
+      required_files: 2
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not reimplement LLMUnity plugin or modify its source
+  - Do not duplicate LLMChatManager — only extend its public interface and behavior
+  - Do not add new scenes beyond the required test scene
+- id: T005
+  title: Configure and validate UI asset placement and referencing in DialogueUI prefab
+  description: Assign the generated ComfyUI assets (InputField_BG.png, Bubble_Left.png,
+    etc.) to correct UGUI Image components inside DialogueUI.prefab. Set proper material
+    settings (Unlit/Transparent), sprite import settings (readable, generate mip maps
+    disabled), and ensure all references are serialized in the prefab. Validate that
+    textures appear correctly in Editor and Play Mode without missing references or
+    pink errors.
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T002
+  - T003
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI.prefab
+    type: prefab
+  - path: Assets/Resources/UI/Dialogue/Textures/TextureImportSettings.asset
+    type: asset
+  qa_criteria:
+    completeness:
+      required_files: 2
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not alter shader logic — only assign textures and verify import settings
+  - Do not change prefab hierarchy or component order
+  - Do not generate new assets — only configure existing ones
+- id: T006
+  title: Document usage, API, and integration steps for Mercy_LLMImport dialogue system
+  description: 'Write a concise, developer-facing README explaining: (1) how to instantiate
+    and attach DialogueUI to any scene; (2) how to bind it to custom LLMChatManager
+    instances; (3) list of public methods (EnableInput/DisableInput/AddMessage/etc.);
+    (4) configuration parameters (bubble tint, fade duration, max history count);
+    (5) troubleshooting tips (T-key not working, bubbles misaligned, input not submitting).
+    Include minimal code snippets and Unity Inspector screenshots (generated as PNGs
+    if needed).'
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T004
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Documentation/Mercy_LLMImport_DialogueUI_README.md
+    type: document
+  - path: Assets/Documentation/Diagrams/DialogueUI_Inspector_Screenshot.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 2
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not write implementation code or modify scripts
+  - Do not include internal LLMUnity plugin documentation — only Mercy-specific integration
+  - Do not generate concept art or UI mockups — only usage documentation
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

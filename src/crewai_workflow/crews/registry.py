@@ -10,13 +10,13 @@ Agent 工具分两层：
   - mcps:   MCP Server (Blender, Unity, Figma, ComfyUI, GitHub, Notion 等)
 """
 
-import os
 from pathlib import Path
 
 import yaml
-from crewai import Agent, Crew, LLM, Process, Task
+from crewai import Agent, Crew, Process, Task
 from crewai.memory.unified_memory import Memory
 
+from crewai_workflow.llm_factory import make_llm
 from crewai_workflow.mcp_config import get_agent_mcps
 from crewai_workflow.path_config import get_unity_project_root
 from crewai_workflow.tools.unity_file_tool import (
@@ -81,6 +81,7 @@ AGENT_TOOL_MAP: dict[str, str] = {
     "qa_engineer":        "read",
     "art_director":       "web",
     "concept_artist":     "web",
+    "comfyui_agent":      "web",
     "modeler_3d":         "web",
     "animator":           "web",
     "vfx_artist":         "web",
@@ -106,7 +107,8 @@ AGENT_LLM_MAP: dict[str, str] = {
     # 美术 — 方向定义用 plus，执行层用 turbo
     "art_director":       "qwen-plus",
     "concept_artist":     "qwen-turbo",
-    "modeler_3d":         "qwen-turbo",
+    "comfyui_agent":      "qwen-max",
+    "modeler_3d":         "qwen-max",
     "animator":           "qwen-turbo",
     "vfx_artist":         "qwen-turbo",
     "ui_ux_designer":     "qwen-plus",
@@ -115,13 +117,8 @@ AGENT_LLM_MAP: dict[str, str] = {
 }
 
 
-def _make_llm(model_name: str) -> LLM:
-    """按模型名创建 LLM 实例（dashscope OpenAI 兼容端点）"""
-    return LLM(
-        model=f"dashscope/{model_name}",
-        api_key=os.getenv("OPENAI_API_KEY"),
-        base_url=os.getenv("OPENAI_API_BASE", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-    )
+def _make_llm(model_name: str):
+    return make_llm(model_name)
 
 
 # ── Agent 工厂 ───────────────────────────────────────────────
@@ -133,7 +130,7 @@ def _make_agent(key: str, agents_cfg: dict, project_root: str = "") -> Agent:
     root = project_root or get_unity_project_root()
     tool_presets = _build_tool_presets(root)
     tools = tool_presets[preset]()
-    mcps = get_agent_mcps(key)
+    mcps = get_agent_mcps(key, project_root=root)
     model_name = AGENT_LLM_MAP.get(key, "qwen-plus")
     llm = _make_llm(model_name)
 

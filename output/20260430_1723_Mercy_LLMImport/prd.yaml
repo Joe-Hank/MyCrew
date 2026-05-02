@@ -1,0 +1,233 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-04-30T17:24:07'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-04-30T17:24:07'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Define LLM integration specification for PHi4Mini in Unity
+  description: Create a technical specification document detailing how PHi4Mini (located
+    at D:\model\PHi4Mini) will be integrated into the Mercy_1910 Unity project using
+    the LLM for Unity plugin. Include required model conversion steps (e.g., GGUF
+    format compatibility), plugin configuration parameters, API endpoint setup, and
+    runtime initialization flow. Reference the official quick-start guide at https://github.com/undreamai/LLMUnity?tab=readme-ov-file#quick-start.
+  agent: system_designer
+  crew: design_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/Documentation/LLMIntegration_Spec_Mercy_LLMImport.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Documentation/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement or configure Unity assets directly
+  - Do not generate UI mockups or visual assets
+  - Do not modify or copy model files from D:\model\Phi-4 Mini
+- id: T002
+  title: Prepare PHi4Mini model for Unity deployment
+  description: Convert and package the PHi4Mini model from D:\model\PHi4Mini into
+    a Unity-compatible format (e.g., GGUF with appropriate quantization) and place
+    it in the correct Assets subdirectory. Ensure file structure follows LLMUnity
+    plugin conventions (e.g., Assets/LLMUnity/Models/PHi4Mini/). Verify file integrity
+    and metadata compatibility per plugin requirements.
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/LLMUnity/Models/PHi4Mini/phi-4-mini.Q4_K_M.gguf
+    type: file
+  - path: Assets/LLMUnity/Models/PHi4Mini/model_metadata.json
+    type: config
+  qa_criteria:
+    completeness:
+      required_files: 2
+    structural_compliance:
+      target_dir: Assets/LLMUnity/Models/PHi4Mini/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not change the original model files outside Unity project
+  - Do not install or configure external Python environments
+  - Do not write C# logic or Unity scripts
+- id: T003
+  title: Design dialogue UI visual style based on 1910s NYC贫民区 context
+  description: 'Define the visual language for the dialogue UI: black-and-white high-contrast
+    palette, cinematic framing, realistic texture references, and oppressive composition.
+    Specify typography (21pt monospace), alignment rules (user left/NPC right), scrolling
+    behavior (single visible history line, semi-transparent upward scroll), and screen
+    placement (bottom 80% width, adaptive height, min 3-line height). Output as a
+    Notion-style style guide with annotated references.'
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Documentation/DialogueUI_StyleGuide_Mercy_LLMImport.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Documentation/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate image assets or PNGs
+  - Do not implement Unity UI components
+  - Do not define input binding logic (T key / Enter)
+- id: T004
+  title: Generate dialogue UI reference artwork
+  description: 'Using ComfyUI, generate a high-fidelity 2D reference image of the
+    dialogue UI as described: bottom-aligned, 80% width, black background, white text,
+    left/right aligned user/NPC messages, high-contrast monochrome film aesthetic,
+    1910s NYC tenement texture overlay. Output as PNG with resolution matching target
+    Unity canvas (1920x1080). Use prompt emphasizing ''cinematic realism'', ''grainy
+    film stock'', ''industrial decay'', ''tension'', ''secrecy''.'
+  agent: concept_artist
+  crew: art_crew
+  dependencies:
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Art/UI/References/DialogueUI_Reference_1910_BW.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Art/UI/References/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate multiple variants — only one final approved composition
+  - Do not include animated elements or interactive states
+  - Do not output FBX or 3D assets
+- id: T005
+  title: Implement dialogue UI prefab with UGUI components
+  description: 'Create a Unity UI prefab named ''DialoguePanel.prefab'' using UGUI
+    (not UI Toolkit) that meets all functional and layout specs: anchored to bottom,
+    80% width, auto-height (min 3 lines), 21pt font, black background, white text.
+    Include InputField (left-aligned, black bg/white text) and ScrollRect-based TextMeshProUGUI
+    message area supporting dual alignment (user left/NPC right), single-line visible
+    history, upward-scrolling semi-transparent log. Configure T-key toggle and Enter-key
+    submit via event triggers.'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T003
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialoguePanel.prefab
+    type: prefab
+  - path: Assets/Scripts/UI/DialoguePanelController.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 2
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not use UI Toolkit — strictly UGUI (Canvas, Panel, InputField, TextMeshProUGUI)
+  - Do not implement LLM call logic — only UI state and input handling
+  - Do not modify scene hierarchy — prefab must be self-contained
+- id: T006
+  title: Integrate LLMUnity plugin and connect DialoguePanel to PHi4Mini
+  description: Import and configure the LLMUnity plugin into D:\UnityProjects\Mercy_1910.
+    Set up the LLMUnityManager to load the PHi4Mini model from Assets/LLMUnity/Models/PHi4Mini/.
+    Implement C# logic in DialoguePanelController.cs to send user input to the LLM
+    and display responses in the NPC-aligned area. Ensure T-key toggles visibility
+    and Enter submits text. Validate plugin initialization, model loading, and synchronous
+    inference call flow.
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T002
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Plugins/LLMUnity/
+    type: file
+  - path: Assets/Scripts/UI/DialoguePanelController.cs
+    type: csharp
+  - path: Assets/Scenes/Test_DialogueScene.unity
+    type: scene
+  qa_criteria:
+    completeness:
+      required_files: 3
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not redesign UI layout or visual assets
+  - Do not generate training data or fine-tune the model
+  - Do not add audio feedback or VFX
+- id: T007
+  title: Assign canonical file paths and validate project structure
+  description: Scan the Unity project directory and assign all deliverables from prior
+    tasks to standardized, compliant paths under Assets/ following Unity best practices
+    (e.g., Models → Assets/Models/, Prefabs → Assets/Prefabs/, Scripts → Assets/Scripts/).
+    Confirm no path conflicts, enforce case consistency, and generate a unified project
+    structure map documenting each asset's final location relative to D:\UnityProjects\Mercy_1910.
+  agent: project_structure_manager
+  crew: structure_crew
+  dependencies:
+  - T001
+  - T002
+  - T003
+  - T004
+  - T005
+  - T006
+  priority: 7
+  status: pending
+  deliverables:
+  - path: Assets/ProjectStructure/PathAssignment_Mercy_LLMImport.json
+    type: config
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/ProjectStructure/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not move or modify any existing non-deliverable files
+  - Do not rename deliverable files — only assign paths
+  - Do not generate new assets or code
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

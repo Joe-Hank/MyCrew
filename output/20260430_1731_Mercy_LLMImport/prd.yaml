@@ -1,0 +1,215 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-04-30T17:34:15'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 2
+  changelog:
+  - revision: 1
+    timestamp: '2026-04-30T17:34:15'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Design LLM dialogue system architecture for Mercy_1910
+  description: Define a robust, maintainable, and Unity-integrated system architecture
+    for the LLM-powered dialogue feature. Specify component responsibilities (e.g.,
+    LLMClientWrapper, DialogueStateManager, InputRouter, HistoryBuffer), data flow
+    (user input → preprocessing → LLM request → response parsing → UI binding), threading
+    model (async/await + main-thread-safe callbacks), error handling strategy (timeout,
+    offline fallback, malformed response recovery), and integration points with LLMUnity
+    plugin. Output a Notion-compatible architecture document with clear UML-style
+    sequence and component diagrams (text-based), parameter defaults (e.g., max context
+    tokens = 2048, timeout = 30s), and compatibility notes for Unity 2022.3+ and LLMUnity
+    v3.x.
+  agent: system_designer
+  crew: design_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/DesignDocs/LLM_Dialogue_Architecture_Spec.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/DesignDocs/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any code or UI assets
+  - Do not configure or copy model files
+  - Do not generate visual assets or write shader logic
+- id: T002
+  title: Define visual style and UI design specs for 1910s NYC dialogue interface
+  description: 'Based on the era (1910s industrial New York City贫民区), define precise
+    visual direction for the dialogue UI: black-and-white, high-contrast, cinematic
+    realism, tense/secret/oppressive mood. Specify layout (bottom-screen, 80% width,
+    adaptive height, default 3-line), typography (21pt, monospace or slab-serif evoking
+    period printing), color semantics (black background / white text for input; distinguish
+    user-left vs NPC-right alignment), and scrolling behavior (single visible history
+    line, semi-transparent upward scroll). Output as a Notion-compatible spec doc.'
+  agent: art_director
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/DesignDocs/UI_Dialogue_Style_Spec.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/DesignDocs/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not design environment assets or 3D scenes
+  - Do not implement Unity UI components — only define visual and behavioral specs
+- id: T003
+  title: Design and generate dialogue UI assets (textures, icons, fonts)
+  description: 'Generate all required 2D UI assets matching the art director''s spec:
+    high-contrast black-and-white dialogue box background texture (80% width, scalable),
+    subtle grunge/noise overlay, typewriter-style font asset (or license-free slab-serif),
+    and minimal interactive state icons (e.g., ''T'' key hint icon). All assets must
+    be resolution-independent or provided at 2x/4x scale for Unity UI Toolkit. Use
+    ComfyUI with cinematic B&W film grain preset and period-appropriate typography
+    prompt.'
+  agent: concept_artist
+  crew: art_crew
+  dependencies:
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Resources/UI/Textures/DialogueBox_BG.png
+    type: texture
+  - path: Assets/Resources/UI/Textures/DialogueBox_NoiseOverlay.png
+    type: texture
+  - path: Assets/Resources/UI/Fonts/TyperWriterSlab-Regular.ttf
+    type: file
+  - path: Assets/Resources/UI/Icons/KeyHint_T.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 4
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate 3D models or animations
+  - Do not write C# scripts or configure Unity components
+- id: T004
+  title: Import and configure Phi-4 Mini model into Unity project
+  description: Copy the Phi-4 Mini model from D:\model\Phi-4 Mini into the Unity project
+    at Assets/Models/LLM/Phi4Mini/, preserving folder structure. Configure model files
+    (bin, safetensors, config.json, tokenizer files) to be recognized by LLMUnity
+    plugin. Verify file permissions and paths match LLMUnity quick-start requirements.
+    Update LLMUnity configuration to point to this local model path and set appropriate
+    inference parameters (e.g., quantization, context length).
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T001
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Models/LLM/Phi4Mini/config.json
+    type: config
+  - path: Assets/Models/LLM/Phi4Mini/model.safetensors
+    type: file
+  - path: Assets/Models/LLM/Phi4Mini/tokenizer.json
+    type: config
+  - path: Assets/Plugins/LLMUnity/Configuration/LLMConfig.asset
+    type: asset
+  qa_criteria:
+    completeness:
+      required_files: 4
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify the original model files outside Unity project
+  - Do not train or fine-tune the model
+- id: T005
+  title: Implement core dialogue UI system using Unity UI Toolkit
+  description: 'Build a responsive, keyboard-driven dialogue UI using Unity UI Toolkit
+    (not UGUI): anchored to bottom of screen, 80% width, auto-height (min 3 lines),
+    21pt font, black background, white text. Support T-key toggle (show/hide), Enter-key
+    submit. Implement strict left-alignment for user input and right-alignment for
+    NPC replies. Enforce single-line visible history with upward-scrolling semi-transparent
+    log. Integrate with LLMUnity''s client API to send/receive text. Ensure all UI
+    elements use generated assets from concept_artist task.'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T002
+  - T003
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/UI/DialogueUI.cs
+    type: csharp
+  - path: Assets/Scripts/UI/DialogueUIController.cs
+    type: csharp
+  - path: Assets/Resources/UI/UIToolkit/DialoguePanel.uxml
+    type: ui_layout
+  - path: Assets/Resources/UI/UIToolkit/DialoguePanel.uss
+    type: ui_style
+  qa_criteria:
+    completeness:
+      required_files: 4
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not use legacy UGUI (Canvas/TextMeshProUGUI GameObjects)
+  - Do not implement network calls or LLM inference logic — only UI binding
+- id: T006
+  title: Integrate LLMUnity plugin and wire dialogue UI to inference pipeline
+  description: 'Configure LLMUnity plugin to load Phi-4 Mini locally (no remote API).
+    Write C# glue logic that connects DialogueUIController to LLMUnityClient: on Enter
+    press, send user input to LLMUnity.SendPrompt(); on response received, format
+    and append to UI history with correct alignment and scrolling. Handle loading
+    states, error display (e.g., ''LLM busy''), and input sanitization. Ensure thread
+    safety and avoid blocking main thread during inference. Align implementation with
+    the system architecture defined in LLM_Dialogue_Architecture_Spec.md.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T004
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/LLM/LLMDialogueBridge.cs
+    type: csharp
+  - path: Assets/Plugins/LLMUnity/Configuration/LocalModelSettings.asset
+    type: asset
+  qa_criteria:
+    completeness:
+      required_files: 2
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify LLMUnity plugin source code directly
+  - Do not add external dependencies beyond LLMUnity and Unity packages
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

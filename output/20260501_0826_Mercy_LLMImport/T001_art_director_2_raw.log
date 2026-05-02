@@ -1,0 +1,100 @@
+# UI Dialogue Specification: 1910s Industrial NYC Slums — Monochrome Cinematic Chat Interface
+
+**Document ID**: `UI_SPEC_MERCY_1910_DIALOGUE_V1`  
+**Last Updated**: 2026-05-02  
+**Target Engine**: Unity 2022.3+ (UGUI)  
+**Visual Era Anchor**: 1910s Lower East Side tenements — monochrome film stock (orthochromatic), high-contrast silver gelatin printing, grain texture, oppressive framing.
+
+---
+
+## 1. Canvas Anchoring & Root Layout  
+- **Canvas Type**: `Screen Space - Overlay`, `Render Mode`: `Screen Space - Overlay` (no camera dependency)  
+- **Canvas Scaler**: `Scale With Screen Size`, Reference Resolution: `1920×1080`, Match: `Width Or Height = 1`, `Reference Pixels Per Unit = 100`  
+- **Root RectTransform**:  
+  - `Anchor Min/Max`: `(0.5, 0.15) → (0.5, 0.15)` (centered horizontally, anchored 15% from bottom)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Position`: `(0, 0, 0)`  
+  - `Size Delta`: `(0, 0)` → dynamically constrained by content + safe margins  
+- **Safe Margins**: `Left/Right = 8% of screen width`, `Bottom = 12%`, `Top = 8%` (to avoid status bar/UI chrome)  
+
+## 2. Input Field (User Typing Area)  
+- **Rect Transform**:  
+  - `Anchor Min/Max`: `(0.5, 0.05) → (0.5, 0.05)` (centered horizontally, 5% from bottom edge)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Size Delta`: `(720, 72)` (fixed width; height scales with font + padding)  
+- **Text Component**:  
+  - `Font`: Embedded `LFT Etica Mono Bold` (monospaced, industrial typewriter weight, no serifs)  
+  - `Font Size`: `21pt` (absolute, *not* scaled)  
+  - `Alignment`: `Center`, `Vertical Alignment`: `Middle`  
+  - `Line Spacing`: `1.0`, `Rich Text`: `Disabled`  
+- **Background Sprite**: `UI_Bg_Input_SlateGray_15pct` (subtle 15% opacity `#2A2A2A` fill on `#0C0C0C` base)  
+- **Caret**: `#E0E0E0`, `Blink Rate`: `0.85s`, `Blink Style`: `Solid bar`, `Width`: `2px`  
+
+## 3. Chat Window (History Display)  
+- **Rect Transform**:  
+  - `Anchor Min/Max`: `(0.5, 0.25) → (0.5, 0.85)` (centered horizontally, spans from 25% to 85% vertical)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Size Delta`: `(-144, -144)` → ensures **≤ 67% screen height**, **≤ 80% screen width**, with dynamic clamping  
+- **Content Size Fitter**: `Vertical Fit = Preferred Size`, `Horizontal Fit = Unconstrained`  
+- **Child Content Anchor**: `Top`, `Pivot Y = 1.0`, `Anchored Position Y = 0` → scroll origin at top  
+
+## 4. Dialogue Bubble Styling & Alignment Rules  
+- **Bubble Prefab Base**: `DialogueBubble_Monochrome_1910`  
+- **Alignment Logic** (per bubble):  
+  - `User messages`: `HorizontalAlignment = Center`, `RectTransform Anchor X = (0.5, 0.5)`  
+  - `NPC messages`: `Alternating alignment per speaker turn`:  
+    - First NPC message in session → `Left-aligned` (`Anchor Min/Max = (0.05, 0) → (0.05, 0)`, `Pivot = (0, 0.5)`)  
+    - Second NPC message → `Right-aligned` (`Anchor Min/Max = (0.95, 0) → (0.95, 0)`, `Pivot = (1, 0.5)`)  
+    - Third → repeat pattern (`Left → Right → Left...`) — *stateless toggle per new NPC utterance*  
+- **Bubble Dimensions**:  
+  - `Max Width`: `68% of chat window width`  
+  - `Padding`: `16px` internal (all sides)  
+  - `Corner Radius`: `4px` (slight industrial precision, not organic)  
+- **Fill & Stroke**: `#1A1A1A` fill, `#333333` 1px stroke (visible only on high-contrast displays)  
+- **Text Style**:  
+  - `Font`: Same `LFT Etica Mono Bold`, `18pt`, `#F0F0F0` color  
+  - `Line Spacing`: `1.2`, `Word Wrapping`: `Enabled`, `Overflow`: `Overflow`  
+
+## 5. History Behavior: Opacity & Scrolling  
+- **Visible Messages**: Exactly **3 most recent bubbles** (user + NPC combined) rendered at full opacity (`alpha = 1.0`)  
+- **Fade-up Scroll Effect**:   
+  - On new message insertion:  
+    - All existing visible bubbles shift upward by `bubbleHeight × 1.1` (with easing `Ease Out Quad`)  
+    - Oldest visible bubble fades out (`alpha → 0.0` over `0.35s`) and is destroyed  
+    - New bubble fades in (`alpha 0.0 → 1.0` over `0.35s`) at bottom position  
+- **Scroll View Settings**:  
+  - `Movement Type`: `Elastic`  
+  - `Elasticity`: `0.6`  
+  - `Inertia`: `True`, `Deceleration Rate`: `0.135`  
+  - `Scroll Sensitivity`: `35.0`  
+- **No scrollbar UI** — purely gesture/touch or keyboard-driven scroll (arrow keys, PageUp/PageDown)  
+
+## 6. T-Key Toggle Behavior  
+- **Input Binding**: `KeyCode.T` (hardwired, no remapping)  
+- **On Press (down)**:  
+  - If chat UI is `inactive` → activate with `fade-in 0.25s` (`CanvasGroup.alpha 0.0 → 1.0`)  
+  - Focus input field immediately  
+- **On Press (up)**:  
+  - If chat UI is `active` AND input field has focus → blur input, then `fade-out 0.25s` (`CanvasGroup.alpha 1.0 → 0.0`)  
+  - If chat UI is `active` but input field *does not* have focus → blur input, then `fade-out 0.25s`  
+- **State Persistence**: `CanvasGroup.blocksRaycasts = false` during fade-out; `interactable = false` on all interactable children during animation  
+- **No audio feedback** — silence reinforces tense, secretive tone  
+
+## 7. UGUI Compatibility Constraints  
+- All `RectTransform` anchors and pivots must be set in Inspector — *no runtime anchor recalculations*  
+- No `Layout Group` components used inside chat content area — layout is fully manual via anchored positions  
+- `CanvasGroup` used exclusively for alpha/fade control (not `Image.color.a`)  
+- `ContentSizeFitter` only on direct child of Scroll View’s `Content` object — never nested  
+- Font assets must be imported as `Dynamic` or `Bitmap` (no SDF); `Fallback Fonts` list must include `Arial Unicode MS` as last resort  
+- All sizes defined in pixels (not points or ems) — consistent with UGUI pixel-perfect workflow  
+
+---  
+
+## Compliance Notes  
+- ✅ Fully compatible with Unity UGUI’s `CanvasScaler` and `RectTransform` constraint model  
+- ✅ No reliance on `World Space Canvas`, `Camera`, or post-processing  
+- ✅ Zero dependencies on external plugins (e.g., TextMeshPro, DOTween) — vanilla UGUI only  
+- ✅ Designed for 1080p baseline, gracefully responsive down to 720p via `Scale With Screen Size`  
+- ⚠️ Requires pre-imported `LFT Etica Mono Bold` font asset with ASCII + Latin-1 glyph range  
+
+*Authored by Art Direction — aligned with PRD §4.2 "Cinematic Dialogue UX" and Visual Bible §3.1 "1910s Monochrome Language".*

@@ -1,0 +1,101 @@
+# UI Dialogue System Specification — 1910s Industrial NYC Slums
+
+**Document ID**: `UI_SPEC_MERCY_1910_DIALOGUE_v1.0`  
+**Effective Date**: 2026-05-02  
+**Target Engine**: Unity 2022.3 LTS (UGUI)  
+**Visual Context**: Monochrome, high-contrast, cinematic realism — evoking Jacob Riis-era photojournalism, oppressive tenement interiors, and clandestine street-level tension.
+
+---
+
+## 1. Canvas Anchoring & Root Layout
+- **Canvas Type**: `Screen Space - Overlay` (for deterministic pixel-perfect alignment)
+- **Render Mode**: `Overlay`, `Ignore Reversed Graphics` = `true`
+- **Anchor Preset**: `Stretch (Full Screen)` with `Anchor Min = (0,0)`, `Anchor Max = (1,1)`
+- **Position**: `(0,0,0)` — no offset; canvas fills entire viewport
+- **Scale Factor**: `1.0` — no dynamic scaling; UI is resolution-locked to native 1920×1080 base (scaled via Canvas Scaler: `Scale With Screen Size`, reference resolution = `1920x1080`, match = `Height`)
+
+---
+
+## 2. Input Field (User Prompt Entry)
+- **Object Name**: `InputField_Prompt`
+- **Anchor**: Centered horizontally and vertically in lower third (`RectTransform.AnchorMin = (0.5, 0.15)`, `AnchorMax = (0.5, 0.15)`, `Pivot = (0.5, 0.5)`)
+- **Size Delta**: `Width = 840px`, `Height = 72px` (fixed at 1080p; scales proportionally)
+- **Font**: `EB Garamond Bold` (embedded TTF), `21pt`, anti-aliased (`Best Fit` = `false`)
+- **Text Alignment**: `Center`, `Vertical Overflow = Truncate`, `Horizontal Overflow = Overflow`
+- **Color**: `#FFFFFF` (pure white) at `α = 0.92`
+- **Background**: `#0A0A0A` (near-black) with subtle `1px` inset border (`#1A1A1A`) and `0.5px` inner glow (`#222222`, α=0.7)
+- **Placeholder Text**: `"Speak quietly…"`, `α = 0.48`, same font/size
+- **Focus Behavior**: On focus, background lightens to `#121212`, glow intensifies (`α = 0.9`); cursor color = `#E0E0E0`
+
+---
+
+## 3. Chat Window (Dialogue History Display)
+- **Object Name**: `ChatWindow_Panel`
+- **Anchor**: `Top = 12%`, `Bottom = 28%` of screen height → yields max `≤67%` visible height
+- **Width**: `80%` of screen width (`AnchorMin.x = 0.1`, `AnchorMax.x = 0.9`)
+- **Height Constraint**: `RectTransform.sizeDelta.y` clamped to `≤0.67 × Screen.height`; overflow handled via scroll (see §5)
+- **Background**: `#080808` with `α = 0.88`, subtle noise texture overlay (`16×16px`, `α = 0.07`) to emulate silver-gelatin grain
+- **Padding**: `Left/Right = 24px`, `Top/Bottom = 16px`
+
+---
+
+## 4. Message Bubble Styling & Alignment Rules
+- **Bubble Container**: `ContentSizeFitter (Vertical)` + `LayoutGroup (Child Force Expand = false)`
+- **Bubble Prefab**: Two variants — `Bubble_User` and `Bubble_NPC`
+
+### User Bubbles:
+- **Alignment**: Horizontally centered within chat window (`AnchorMin.x = 0.5`, `AnchorMax.x = 0.5`, `Pivot.x = 0.5`)
+- **Background**: `#1C1C1C` with `α = 0.94`, soft inner shadow (`#000000`, `α = 0.3`, `offset = (0,-1)`, `blur = 2`)
+- **Text**: `EB Garamond Regular`, `19pt`, `#F5F5F5`, `α = 0.98`, `Line Spacing = 1.2`
+- **Max Width**: `720px` (at 1080p); wraps with hyphenation disabled
+
+### NPC Bubbles:
+- **Alignment Rule**: *Alternating left/right per consecutive NPC speaker*, based on `speakerID` hash modulo 2:
+  - If `hash(speakerID) % 2 == 0` → `AnchorMin.x = 0.1`, `AnchorMax.x = 0.48`, `Pivot.x = 0.0`
+  - If `hash(speakerID) % 2 == 1` → `AnchorMin.x = 0.52`, `AnchorMax.x = 0.9`, `Pivot.x = 1.0`
+- **Background**: `#121212` with `α = 0.86`, sharper inner shadow (`#000000`, `α = 0.45`, `offset = (0,-2)`, `blur = 1`)
+- **Text**: Same font/size as user, but `#E8E8E8` at `α = 0.96`
+- **Speaker Tag**: Top-left (left-aligned bubbles) or top-right (right-aligned bubbles), `10pt EB Garamond Italic`, `#A0A0A0`, `α = 0.62`
+
+---
+
+## 5. Scroll & History Behavior
+- **History Retention**: Only the **3 most recent messages** are retained in active display (older messages auto-pruned on new input)
+- **Scroll Direction**: `Vertical`, `Movement = Elastic`, `Inertia = true`, `Deceleration Rate = 0.135`
+- **Fade-Up Animation (on append)**:
+  - New bubble enters with `α = 0.0`, `scale = 0.94`
+  - Over `220ms`: `α → 0.98`, `scale → 1.0`, `y-offset → +4px then settle`
+  - Previous bubbles shift upward smoothly; oldest visible bubble fades out (`α → 0.32`) during transition
+- **Scroll Position**: Always anchored to bottom (`normalizedPosition = 1.0`) after each append; no manual drag allowed during active dialogue
+
+---
+
+## 6. T-Key Toggle Behavior
+- **Key Binding**: `KeyCode.T` (hardwired — no remapping)
+- **Toggle Scope**: Entire `ChatWindow_Panel` + `InputField_Prompt` visibility only
+- **Activation**:
+  - When hidden → fade-in (`0.25s ease-out`) with slight `scale(1.02→1.0)` bounce
+  - When visible → fade-out (`0.22s ease-in`) with `scale(1.0→0.98)` compression
+- **State Persistence**: Visibility state is *not saved* across scene loads — always starts `hidden` on scene enter
+- **Interaction Lock**: While hidden, all input field events are ignored; no keyboard/mouse capture
+
+---
+
+## 7. UGUI Compatibility Constraints
+- All RectTransforms use `Anchored Position` (not `Position`) for reliable scaling
+- No world-space canvases; no `CanvasRenderer.cullTransparentMesh = true`
+- `Raycast Target = true` only on `InputField_Prompt` and `ChatWindow_Panel` — no intermediate containers block raycasts
+- Font assets embedded as `Dynamic OS` fallback disabled; all glyphs pre-baked into atlas at `21pt` size
+- No `Canvas Group` used for opacity — opacity applied directly to `Image.color.a` and `Text.color.a` for precise layer control
+
+---
+
+## 8. Excluded Scope (Per Task Constraints)
+- ❌ No iconography, texture design, or particle effects
+- ❌ No integration logic with LLMChatManager or backend systems
+- ❌ No global style guide — rules herein apply *only* to dialogue UI components
+- ❌ No responsive behavior below 1280×720 — minimum supported resolution
+
+---
+
+*Authored by Art Director | Mercy_1910 Project | Based on PRD v2.3 §4.2 & Visual Reference Pack "Riis_NYC_1910_Grayscale"*

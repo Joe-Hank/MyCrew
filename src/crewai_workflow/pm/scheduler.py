@@ -186,12 +186,16 @@ class ErrorCategory(Enum):
     ENV_API_AUTH = "api_auth_failure"
     ENV_PATH_MISSING = "path_not_found"
     LOGIC_CREW_FAILURE = "crew_execution_error"
+    LOGIC_LLM_BAD_REQUEST = "llm_bad_request"
     PERMISSION_DENIED = "permission_denied"
     UNKNOWN = "unknown"
 
 
-# 用于异常消息匹配的关键词
+# 用于异常消息匹配的关键词（顺序即优先级，靠前的先匹配）
 _ERROR_PATTERNS: list[tuple[list[str], ErrorCategory]] = [
+    (["function.arguments", "invalid_parameter", "must be in json format",
+      "failed to parse tool arguments"],
+     ErrorCategory.LOGIC_LLM_BAD_REQUEST),
     (["mcp", "connection", "timeout", "refused", "unavailable"],
      ErrorCategory.ENV_MCP_UNAVAILABLE),
     (["api_key", "apikey", "unauthorized", "401", "authentication", "auth"],
@@ -263,6 +267,11 @@ class ExceptionHandler:
             ),
             ErrorCategory.LOGIC_CREW_FAILURE: (
                 "Crew 内部执行错误，将交给 debug 循环处理。"
+            ),
+            ErrorCategory.LOGIC_LLM_BAD_REQUEST: (
+                "LLM 生成了无效的工具调用参数（JSON 格式错误）。\n"
+                "这通常是因为工具参数过于复杂（如完整 workflow JSON），当前模型处理不了。\n"
+                "建议：升级该 Agent 的 model 配置（如 qwen-plus → qwen-max）"
             ),
             ErrorCategory.UNKNOWN: (
                 "未知错误，请查看完整错误信息后决定是否重试。"

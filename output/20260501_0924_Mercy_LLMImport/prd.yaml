@@ -1,0 +1,230 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-05-01T09:25:31'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-01T09:25:31'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+  - revision: 2
+    timestamp: '2026-05-01T09:31:32'
+    action: task_passed
+    note: 'T001: QA score: 1.00'
+tasks:
+- id: T001
+  title: Define visual style and UI layout specification for 1910s NYC dialogue UI
+  description: Create a precise visual design specification document for the dialogue
+    UI, aligned with the era (1910s industrial NYC贫民区), visual style (monochrome,
+    high-contrast, cinematic realism, tense/secrecy/oppressive mood), and functional
+    requirements (T-key toggle, bottom-aligned input field, transparent chat bubbles,
+    3-message history with fade-up scroll, adjustable bubble colors, centered user
+    text, alternating left/right NPC replies). Include spacing, font (21pt), max height
+    (67% screen), width (80% screen), and alignment rules. Output as markdown spec
+    with annotated wireframe references.
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 1
+  status: passed
+  deliverables:
+  - path: Assets/DesignDocs/UI/DialogueUI_Spec_1910s.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/DesignDocs/UI/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any Unity assets or code
+  - Do not generate final UI textures or sprites — only define specs
+  - Do not modify existing LLMUnity plugin or LLMNPC instances
+  qa_score: 1.0
+- id: T002
+  title: Generate monochrome high-contrast UI asset textures (chat bubble, input field
+    background)
+  description: 'Using ComfyUI, generate production-ready PNG textures matching the
+    art director''s spec: two transparent-background chat bubbles (one for user —
+    centered, one for NPC — left/right variants), and an input field background strip.
+    All must be grayscale, high-contrast, cinematic film grain texture, no color,
+    scalable vector-compatible resolution (2048x2048 min). Use prompt terms: ''1910s
+    New York tenement, stark monochrome, high contrast lighting, film noir texture,
+    realistic grunge paper, no text, no border, alpha channel intact''. Save as separate
+    PNGs with proper naming.'
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/Resources/UI/Textures/ChatBubble_User.png
+    type: texture
+  - path: Assets/Resources/UI/Textures/ChatBubble_NPC_Left.png
+    type: texture
+  - path: Assets/Resources/UI/Textures/ChatBubble_NPC_Right.png
+    type: texture
+  - path: Assets/Resources/UI/Textures/InputField_BG.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 4
+    structural_compliance:
+      target_dir: Assets/Resources/UI/Textures/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate icons, fonts, or animated assets
+  - Do not output JPG or non-transparent formats
+  - Do not include placeholder text or labels in images
+- id: T003
+  title: Implement responsive Unity Canvas and UI hierarchy for dialogue system
+  description: 'Create a new Canvas (Render Mode: Screen Space - Overlay) with proper
+    sorting order and scaling settings. Build the UI hierarchy: (1) Root DialoguePanel
+    (anchored bottom, 80% width, height auto-resizing up to 67% screen height), (2)
+    ChatScrollView + ChatContent (vertical layout group, content size fitter), (3)
+    InputField anchored to bottom with proper padding and font (21pt), (4) all required
+    RectTransforms and CanvasGroup components for fade/visibility control. Ensure
+    T-key toggle logic is *not* implemented here — only structure and anchoring.'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI_Canvas.prefab
+    type: prefab
+  - path: Assets/Scripts/UI/Generated/DialogueUI_Structure.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 2
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement input submission, history management, or LLM integration
+  - Do not write any event handlers for Enter key or T key
+  - Do not assign textures or materials — leave slots empty for later assignment
+- id: T004
+  title: Develop core dialogue manager script with LLMUnity integration
+  description: 'Write C# script LLMChatManager that: (1) listens for T-key press to
+    Show()/Hide() the DialogueUI_Canvas prefab, (2) captures player input from InputField
+    (on Enter, non-empty, ≤400 chars), (3) calls LLMUnity''s GetResponse() on LLMNPC
+    instance ''LLMAgent_Policeman'', (4) appends player message (centered) and NPC
+    reply (alternating left/right) to ChatContent using TextMeshProUGUI bubbles, (5)
+    enforces max 3 visible messages with upward scroll + alpha fade (0.0 → 1.0 over
+    3 entries), (6) exposes public method DisableInput() to block sending. Must use
+    existing LLMUnity API per GitHub docs; no custom LLM calls.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/Managers/LLMChatManager.cs
+    type: csharp
+  - path: Assets/Scripts/UI/DialogueUI_Behaviour.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 2
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not recreate or modify LLMUnity plugin files
+  - Do not implement UI animation or VFX — only logic and state
+  - Do not hardcode NPC names or responses — rely solely on LLMNPC instance
+- id: T005
+  title: Integrate textures, configure materials, and assign UI elements
+  description: 'Assign generated ComfyUI textures to appropriate UI Image components
+    in DialogueUI_Canvas.prefab: ChatBubble_User.png → user bubble material, ChatBubble_NPC_Left/Right.png
+    → NPC bubble materials, InputField_BG.png → input field background. Configure
+    all TextMeshProUGUI components to use 21pt font, monospace fallback if needed,
+    and proper line spacing. Set Canvas Group alpha fade parameters to match spec
+    (3-message visibility gradient). Ensure all anchors, pivots, and layout groups
+    preserve responsive behavior. Verify no missing references in prefab.'
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T002
+  - T003
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Prefabs/UI/DialogueUI_Canvas.prefab
+    type: prefab
+  - path: Assets/Resources/UI/Materials/ChatBubble_User.mat
+    type: file
+  - path: Assets/Resources/UI/Materials/ChatBubble_NPC_Left.mat
+    type: file
+  - path: Assets/Resources/UI/Materials/ChatBubble_NPC_Right.mat
+    type: file
+  - path: Assets/Resources/UI/Materials/InputField_BG.mat
+    type: file
+  qa_criteria:
+    completeness:
+      required_files: 5
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify C# scripts or add new logic
+  - Do not change RectTransform values beyond material/texture assignment
+  - Do not introduce Shader Graph or custom shaders — use UGUI default with texture
+    overrides
+- id: T006
+  title: Document integration workflow and provide usage guide
+  description: 'Write a concise markdown integration guide explaining: (1) how to
+    instantiate and attach LLMChatManager to scene, (2) how to assign LLMNPC reference
+    (LLMAgent_Policeman), (3) how to bind T-key toggle and input submission, (4) how
+    to call DisableInput(), (5) how to adjust bubble color via material tint (even
+    though monochrome, support tint for future variants), (6) known limitations (e.g.,
+    no multiline input wrapping in current spec). Include exact inspector field names
+    and prefab paths.'
+  agent: narrative_designer
+  crew: design_crew
+  dependencies:
+  - T004
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/Documentation/Integration/LLM_DialogueUI_Integration_Guide.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/Documentation/Integration/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not include tutorial videos or external links beyond the required LLMUnity
+    GitHub URL
+  - Do not rewrite or duplicate LLMUnity plugin documentation
+  - Do not invent new APIs or configuration steps outside implemented features
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

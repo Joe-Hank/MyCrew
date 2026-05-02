@@ -1,0 +1,85 @@
+project_root: D:\UnityProjects\Mercy_1910
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: art_director
+    deliverables:
+    - relative_path: Assets/Documentation/UI_Dialogue_Spec_1910s_Monochrome.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Documentation\UI_Dialogue_Spec_1910s_Monochrome.md
+      type: document
+      status: pending
+    status: pending
+  T002:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Assets/Resources/UI/Dialogue/Textures/InputField_BG.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Dialogue\Textures\InputField_BG.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Dialogue/Textures/Bubble_Left.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Dialogue\Textures\Bubble_Left.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Dialogue/Textures/Bubble_Right.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Dialogue\Textures\Bubble_Right.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Resources/UI/Dialogue/Textures/Canvas_Overlay.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Dialogue\Textures\Canvas_Overlay.png
+      type: texture
+      status: pending
+    status: pending
+  T003:
+    agent: unity_developer
+    deliverables:
+    - relative_path: Assets/Prefabs/UI/DialogueUI.prefab
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Prefabs\UI\DialogueUI.prefab
+      type: prefab
+      status: pending
+    - relative_path: Assets/Scripts/UI/DialogueUIController.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\UI\DialogueUIController.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Scripts/UI/ChatBubble.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\UI\ChatBubble.cs
+      type: csharp
+      status: pending
+    status: pending
+  T004:
+    agent: unity_developer
+    deliverables:
+    - relative_path: Assets/Scripts/Managers/LLMChatManager.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\Managers\LLMChatManager.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Scenes/Test_DialogueUI.unity
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scenes\Test_DialogueUI.unity
+      type: scene
+      status: pending
+    status: pending
+  T005:
+    agent: technical_artist
+    deliverables:
+    - relative_path: Assets/Prefabs/UI/DialogueUI.prefab
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Prefabs\UI\DialogueUI.prefab
+      type: prefab
+      status: pending
+    - relative_path: Assets/Resources/UI/Dialogue/Textures/TextureImportSettings.asset
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Resources\UI\Dialogue\Textures\TextureImportSettings.asset
+      type: asset
+      status: pending
+    status: pending
+  T006:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Assets/Documentation/Mercy_LLMImport_DialogueUI_README.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Documentation\Mercy_LLMImport_DialogueUI_README.md
+      type: document
+      status: pending
+    - relative_path: Assets/Documentation/Diagrams/DialogueUI_Inspector_Screenshot.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Documentation\Diagrams\DialogueUI_Inspector_Screenshot.png
+      type: texture
+      status: pending
+    status: pending

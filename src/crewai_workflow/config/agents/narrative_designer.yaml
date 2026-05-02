@@ -18,15 +18,11 @@ backstory: >
 model: "qwen-plus"
 tools:
   preset: "web"
-mcps: ["notion"]
+mcps: ["filesystem"]
 permission_mode: "read_only"
 max_iter: 3
 
 constraints:
-  - "不要自行扩展需求范围"
-  - "不要创建不在交付物清单中的文件"
-  - "不要修改不在当前任务范围内的文件"
-  - "工具调用失败 2 次后停止重试，如实报告"
   - "不要编写世界观圣经或支线剧情，除非任务明确要求"
 
 skills: ["dialogue_writing", "lore_creation", "quest_text", "character_description"]

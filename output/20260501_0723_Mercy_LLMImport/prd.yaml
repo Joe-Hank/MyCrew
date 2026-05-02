@@ -1,0 +1,224 @@
+version: '1.0'
+metadata:
+  project_name: Mercy_LLMImport
+  created_at: '2026-05-01T07:24:25'
+  source_instruction: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-01T07:24:25'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Define visual style and UI layout specification for Mercy_LLMImport dialogue
+    system
+  description: 'Based on the 1910s NYC tenement setting and specified visual style
+    (monochrome, high-contrast, cinematic realism, tense/secret/oppressive), define
+    precise UI design parameters: canvas scaling mode, anchor points, font asset requirements
+    (21pt, monospace or slab-serif compatible with Unity), bubble alignment logic
+    (centered user vs alternating left/right NPC), transparency/alpha decay rules
+    for scroll history (3-item buffer with visibility gradient), and T-key toggle
+    behavior. Output a Notion-hosted PRD with annotated wireframes and color/contrast
+    guidelines.'
+  agent: art_director
+  crew: art_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Docs/Design/DialogueUI_PRD_v1.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Docs/Design/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement any Unity assets or code
+  - Do not generate image files — only textual and structural specifications
+  - Do not define LLM integration logic or C# behavior
+- id: T002
+  title: Generate monochrome, high-contrast UI reference assets for dialogue elements
+  description: 'Using ComfyUI, generate production-ready PNG reference assets matching
+    the art director''s PRD: (1) transparent dialog bubble background (center-aligned,
+    subtle film grain texture), (2) left-aligned NPC bubble (slightly worn edge),
+    (3) right-aligned NPC bubble (mirror variant), (4) input field base with focus
+    glow (T-key activated state), all in grayscale with extreme contrast. Use prompts
+    emphasizing ''1910s New York tenement'', ''Kodak orthochromatic film'', ''no color'',
+    ''sharp shadows'', ''gritty realism''. Output to filesystem with semantic filenames.'
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/Art/UI/Dialogue/Bubbles/Bubble_User_Center.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/Bubbles/Bubble_NPC_Left.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/Bubbles/Bubble_NPC_Right.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/InputField/InputField_Base.png
+    type: texture
+  - path: Assets/Art/UI/Dialogue/InputField/InputField_Focus.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 5
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not generate FBX, prefab, or script files
+  - Do not modify Unity project structure or scene files
+  - Do not output non-PNG formats (e.g., JPG, WEBP)
+- id: T003
+  title: Implement responsive Unity Canvas and UI hierarchy for dialogue system
+  description: 'Create a new Canvas (Screen Space - Overlay) configured for dynamic
+    scaling; instantiate UI elements per spec: (1) ScrollRect-based DialogueWindow
+    anchored to top, with vertical layout group and fade-out animation on old entries,
+    (2) InputField anchored to bottom (80% width, auto-height, 21pt font), (3) Toggle
+    behavior bound to ''T'' key via C# event listener. Ensure CanvasScaler uses Scale
+    With Screen Size mode, reference resolution 1920x1080, match width. All UI elements
+    must be under a root GameObject named ''LLM_DialogueUI''.'
+  agent: ui_ux_designer
+  crew: impl_crew
+  dependencies:
+  - T001
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/UI/LLM_DialogueUI.cs
+    type: csharp
+  - path: Assets/Prefabs/UI/LLM_DialogueUI.prefab
+    type: prefab
+  - path: Assets/Scenes/Shared/LLM_DialogueUI_SceneSetup.unity
+    type: scene
+  qa_criteria:
+    completeness:
+      required_files: 3
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not implement LLM call logic or text generation
+  - Do not modify existing LLMUnity plugin scripts or LLMNPC prefabs
+  - Do not hardcode text content — all text must be data-driven via public fields
+    or events
+- id: T004
+  title: Develop dialogue manager logic integrating LLMUnity plugin and UI
+  description: 'Extend or replace the existing LLMChatManager to: (1) listen for T-key
+    press to show/hide UI, (2) capture input from InputField on Enter (with 400-char
+    limit & empty validation), (3) invoke LLMNPC (LLMAgent_Policeman) via LLMUnity
+    API using synchronous or callback pattern, (4) append user message (center-aligned)
+    and NPC response (alternating left/right) to DialogueWindow with visibility decay,
+    (5) expose public method DisableInput() that prevents submission. All logic must
+    use UnityEvents or interfaces for decoupling. No hardcoded strings except debug
+    labels.'
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T003
+  - T002
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/Scripts/Managers/LLMChatManager.cs
+    type: csharp
+  - path: Assets/Scripts/Interfaces/IDialogueHandler.cs
+    type: csharp
+  - path: Assets/Scripts/Extensions/TextBubbleExtensions.cs
+    type: csharp
+  qa_criteria:
+    completeness:
+      required_files: 3
+    code_quality:
+      must_check_syntax: true
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not redesign UI visuals or create new assets
+  - Do not alter LLMUnity plugin source files
+  - Do not implement audio feedback or VFX — pure logic and binding
+- id: T005
+  title: Configure and optimize UI shader for monochrome filmic appearance
+  description: Create a custom Unlit shader that applies global grayscale conversion,
+    high-contrast tone mapping (0.1–0.9 luminance range), and subtle film grain overlay
+    (using noise texture from ComfyUI output). Apply this shader to all dialogue UI
+    Image components (bubbles, input field background). Ensure shader supports alpha
+    clipping and is compatible with Unity URP/HDRP (default Built-in Render Pipeline
+    assumed unless detected otherwise). Deliver compiled shader + material presets.
+  agent: technical_artist
+  crew: impl_crew
+  dependencies:
+  - T002
+  - T003
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/Shaders/DialogueFilmicUnlit.shader
+    type: shader
+  - path: Assets/Materials/UI/Dialogue_Bubble_Material.mat
+    type: file
+  - path: Assets/Materials/UI/InputField_Base_Material.mat
+    type: file
+  qa_criteria:
+    completeness:
+      required_files: 3
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not write C# logic or modify UI scripts
+  - Do not generate textures — reuse existing ComfyUI outputs
+  - Do not change Canvas render mode or lighting setup
+- id: T006
+  title: Integrate and validate full dialogue flow with LLMNPC instance
+  description: Instantiate LLM_DialogueUI.prefab in a test scene; assign LLMAgent_Policeman
+    to the LLMChatManager’s public NPC reference; verify T-key toggling, input submission
+    (Enter), character limit enforcement, bubble alignment alternation, history scroll
+    behavior (3 visible items, upward fade), and DisableInput() method runtime effect.
+    Confirm no console errors, no memory leaks across 5+ toggle cycles, and correct
+    text alignment under varying screen resolutions. Document observed behaviors and
+    edge cases.
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T004
+  - T005
+  - T003
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Reports/QA/LLM_DialogueUI_Integration_Test_v1.md
+    type: document
+  - path: Screenshots/QA/LLM_DialogueUI_Toggle_Normal.png
+    type: texture
+  - path: Screenshots/QA/LLM_DialogueUI_History_Fade.png
+    type: texture
+  qa_criteria:
+    completeness:
+      required_files: 3
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify any source code or assets during testing
+  - Do not implement fixes — only report failures with reproduction steps
+  - Do not evaluate artistic quality — only functional correctness and stability
+qa_acceptance:
+  pass_threshold: 0.85
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

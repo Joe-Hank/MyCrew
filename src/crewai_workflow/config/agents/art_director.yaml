@@ -17,15 +17,11 @@ backstory: >
 model: "qwen-plus"
 tools:
   preset: "web"
-mcps: ["notion"]
+mcps: ["filesystem"]
 permission_mode: "read_only"
 max_iter: 3
 
 constraints:
-  - "不要自行扩展需求范围"
-  - "不要创建不在交付物清单中的文件"
-  - "不要修改不在当前任务范围内的文件"
-  - "工具调用失败 2 次后停止重试，如实报告"
   - "不要创建全局风格指南，只为当前任务的资产定义视觉标准"
 
 skills: ["visual_direction", "style_definition", "color_palette", "asset_specification"]

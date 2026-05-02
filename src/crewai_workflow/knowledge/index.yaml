@@ -3,6 +3,7 @@
 #
 # 知识文件路径基于本项目根目录：
 #   src/crewai_workflow/knowledge/<file>
+#   src/crewai_workflow/skills/<skill>.md
 
 unity_sentis_api:
   file: unity_sentis_api.md
@@ -14,13 +15,21 @@ unity_mcp_tools:
   description: "Unity MCP 工具使用指南 — manage_gameobject、manage_components、manage_prefabs、manage_ui 限制"
   relevant_agents: [ui_ux_designer, unity_developer, technical_artist]
 
+comfyui_mcp_capabilities:
+  file: comfyui_mcp_capabilities.md
+  description: "ComfyUI MCP 能力边界 — 32 个工具分类、Agent 能力边界、已安装模型列表、配置要点、常见问题"
+  relevant_agents: [comfyui_agent, concept_artist]
+
+# Skills 索引（详细操作指南）
+# 完整列表见：skills/index.yaml
+
+comfyui_image_generation:
+  file: ../skills/comfyui_image_generation.md
+  description: "ComfyUI 图像生成 — HTTP API 提交工作流、轮询结果、获取输出图片。已验证可用流程"
+  relevant_agents: [comfyui_agent, concept_artist]
+
 # 未来按需补充：
-# unity_ui_toolkit:
-#   file: unity_ui_toolkit.md
-#   description: "Unity UI Toolkit (.uxml/.uss) 参考"
-#   relevant_agents: [ui_ux_designer]
-#
-# onnx_model_format:
-#   file: onnx_model_format.md
-#   description: "ONNX 模型格式、tokenizer 配置、Phi-4 Mini 模型结构"
-#   relevant_agents: [technical_artist, unity_developer]
+# blender_modeling:
+#   file: ../skills/blender_modeling.md
+#   description: "Blender MCP 3D 建模指南"
+#   relevant_agents: [modeler_3d]

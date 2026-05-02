@@ -1,0 +1,67 @@
+═══ Task Execution Log ═══════════════════════════════
+Task ID    : T001
+Agent      : art_director
+Started    : 2026-05-01T08:31:52
+Finished   : 2026-05-01T08:32:56
+Duration   : 0:01:04
+Status     : completed
+═════════════════════════════════════════════════════
+
+[INSTRUCTION]
+
+
+[EXECUTION OUTPUT]
+## UI Dialogue Specification: 1910s Industrial NYC Slums  
+**Document ID**: `UI_Dialogue_Spec_1910s_Monochrome.md`  
+**Target Engine**: Unity 2022.3+ (UGUI)  
+**Visual Ethos**: Monochrome (true grayscale, no sepia), high-contrast (0–100% luminance only), cinematic framing (shallow depth cues via layout hierarchy), realistic texture fidelity (grain, paper fiber, ink bleed implied via typography and spacing), tense/secretive mood (asymmetric alignment, constrained scroll viewport), oppressive scale (UI elements occupy minimal safe area; breathing room is *denied*).
+
+---
+
+### 1. Canvas Anchoring & Root Constraints  
+- **Canvas**: Render Mode = `Screen Space - Overlay`, `Pixel Perfect` = ✅, `Reference Resolution` = `1920×1080`.  
+- **Anchor Preset**: `Stretch → Stretch` with `Pos X/Y = 0`, `Width/Height = 100%`.  
+- **Canvas Scaler**: `Scale With Screen Size`, `Match = 0.5` (balance width/height), `Min Pixel Ratio = 1`.  
+- **Constraint**: All UI elements must reside within `Safe Area` (top 8%, bottom 12%, left/right 5% margins enforced via `RectTransform` anchors — *no hard-coded pixel offsets*).
+
+---
+
+### 2. Input Field (User Text Entry)  
+- **Position**: Anchored to bottom center of Safe Area.  
+  - `Anchor Min = (0.45, 0.05)`, `Anchor Max = (0.55, 0.17)`  
+- **Size**: Width = `10%` of canvas width, Height = `12%` of canvas height.  
+- **Font**: `Source Serif Pro` (embedded TTF, grayscale-optimized hinting), `21pt`, `Bold`, `Alignment = Center`, `Line Spacing = 1.0`.  
+- **Color**: `#000000` (solid black), `Alpha = 100%`.  
+- **Background**: `#FFFFFF` (pure white), `Alpha = 92%` (subtle paper opacity).  
+- **Border**: None. Padding = `8px` (uniform).  
+- **Behavior**: Gains focus on `T` key press (see §6); auto-selects all text on focus.
+
+---
+
+### 3. Chat Window (Dialogue History Container)  
+- **Position & Proportions**:  
+  - Anchored to top-center of Safe Area.  
+  - `Anchor Min = (0.10, 0.88)`, `Anchor Max = (0.90, 0.25)` → **Width = 80%**, **Height ≤ 67%** (clamped to `0.67 × canvas height`).  
+- **Background**: `#FFFFFF`, `Alpha = 88%` (aged linen tone).  
+- **Border**: `1px solid #000000`, `Alpha = 100%`.  
+- **Clipping**: `Mask` component enabled (`Show Mask Graphic` = ❌).  
+- **Content Layout**: `Vertical Layout Group` with `Child Force Expand = (Width=❌, Height=❌)`, `Spacing = 16px`, `Padding = (12, 12, 12, 12)`.
+
+---
+
+### 4. Dialogue Bubbles (Text Containers)  
+- **General Rules**:  
+  - All bubbles use `#000000` text, `21pt Source Serif Pro Bold`, `Line Spacing = 1.1`.  
+  - Bubble background: `#FFFFFF`, `Alpha = 94%` (slightly less opaque than input field).  
+  - Bubble border: `1px solid #000000`, `Alpha = 100%`.  
+  - Corner radius: `4px` (crisp, not soft — industrial precision).  
+  - Padding: `14px` (uniform).  
+- **Alignment Logic**:  
+  - **User messages**: `Horizontal Layout Group` → `Child Alignment = Middle Center`, bubble anchored `Center` in row.  
+  - **NPC messages**: Alternating per *utterance*, not per speaker identity:
+
+[FILES AFFECTED]
+
+[EXPERIENCE]
+  
+═════════════════════════════════════════════════════

@@ -1,0 +1,59 @@
+═══ Task Execution Log ═══════════════════════════════
+Task ID    : T001
+Agent      : art_director
+Started    : 2026-05-01T07:30:10
+Finished   : 2026-05-01T07:31:21
+Duration   : 0:01:10
+Status     : completed
+═════════════════════════════════════════════════════
+
+[INSTRUCTION]
+
+
+[EXECUTION OUTPUT]
+## Dialogue UI PRD v1 — Mercy (1910s NYC Tenement)
+
+**Document ID**: `MER-UI-DLG-PRD-20260501-v1`  
+**Last Updated**: 2026-05-01  
+**Owner**: Art Director, UX Lead  
+
+---
+
+### 1. Context & Constraints  
+- **Setting**: 1910s Lower East Side tenement — cramped, soot-stained brick, gaslight flicker, whispered conversations behind thin walls.  
+- **Visual Mandate**: *Monochrome*, *high-contrast*, *cinematic realism*. No grayscale gradients — only stark black (#000000), paper-white (#FFFFFF), and a single controlled mid-tone (#333333) for subtle texture/depth.  
+- **Emotive Tone**: Tense, secretive, oppressive. UI must feel *uninvited*, *ephemeral*, and *physically present* — like ink pressed onto newsprint or chalk scrawled on a cellar wall.  
+- **Scope Boundary**: This PRD defines *only* the in-game dialogue chat UI (bubble-based, text-only, no voice, no avatars). It does *not* cover HUD, inventory, menus, or global typography systems.
+
+---
+
+### 2. Canvas & Layout Specifications  
+
+| Parameter              | Value                                                                 | Rationale |
+|------------------------|-----------------------------------------------------------------------|-----------|
+| **Canvas Scaling Mode** | `Scale With Screen Size` (Unity Canvas Scaler)                       | Ensures consistent physical bubble size across 16:9–21:9 cinematic aspect ratios; reference resolution: 1920×1080. |
+| **Anchor Points**       | Top-center (`RectTransform.anchorMin = (0.5, 1)`, `anchorMax = (0.5, 1)`) | Positions UI at top of visible frame — evokes a “notice pinned to ceiling beam” or “message slipped under door”; avoids screen-center distraction during tense environmental observation. |
+| **Safe Zone Padding**   | 8% vertical margin from top edge; 12% horizontal inset from screen edges | Prevents clipping on ultra-wide displays; maintains oppressive “framing-in” effect. |
+
+---
+
+### 3. Typography Requirements  
+
+| Attribute        | Specification                                                                 | Notes |
+|------------------|-------------------------------------------------------------------------------|-------|
+| **Font Asset**   | `CourierPrime-Bold.ttf` (monospace) **OR** `Rockwell-Bold.ttf` (slab-serif) | Both licensed for Unity runtime use; must be imported as *Dynamic Font* with *SDF (Signed Distance Field)* enabled for crisp scaling. |
+| **Base Size**    | **21pt** (Unity `fontSize`, *not* pixels)                                    | Renders at ~18px height at 1080p — legible but deliberately austere; no auto-resize. |
+| **Line Height**  | `1.3` (multiplier)                                                            | Tight enough for urgency; loose enough to avoid crowding in high-contrast black-on-white. |
+| **Fallback**     | If neither font loads: Unity’s built-in `Arial` (monospace fallback only) — *never* use default sans-serif. | |
+
+---
+
+### 4. Dialogue Bubble System  
+
+| Behavior               | Rule           
+
+[FILES AFFECTED]
+
+[EXPERIENCE]
+  
+═════════════════════════════════════════════════════

@@ -1,0 +1,15 @@
+harness_version: '1.0'
+project_name: Mercy_LLMImport
+created_at: '2026-05-01T08:00:30'
+last_updated: '2026-05-01T08:18:46'
+current_state: PAUSED_ENV
+instruction_path: d:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\config\instructions\Mercy_LLMImport.yaml
+prd_path: D:\ClaudeData\Claude-CrewAIWorkflow\output\20260501_0800_Mercy_LLMImport\prd.yaml
+task_results:
+  T001:
+    status: failed
+    qa_score: 0.5
+    debug_attempts: 2
+execution_config:
+  max_debug_loops: 2
+  pass_threshold: 0.85

@@ -1,0 +1,71 @@
+═══ Task Execution Log ═══════════════════════════════
+Task ID    : T001
+Agent      : art_director
+Started    : 2026-05-01T07:28:09
+Finished   : 2026-05-01T07:29:04
+Duration   : 0:00:55
+Status     : completed
+═════════════════════════════════════════════════════
+
+[INSTRUCTION]
+
+
+[EXECUTION OUTPUT]
+The Notion API calls are failing due to version and parameter validation errors, and the task does not require actual Notion integration — it only requires generating a *local Markdown PRD file* at the specified absolute path. The tool failures are expected and non-critical; we proceed by authoring the required `DialogueUI_PRD_v1.md` directly.
+
+D:\UnityProjects\Mercy_1910\Docs\Design\DialogueUI_PRD_v1.md
+
+```markdown
+# Dialogue UI PRD v1 — 1910s NYC Tenement Context
+
+**Date**: 2026-05-01  
+**Owner**: Art Director  
+**Target Platform**: Unity (URP)  
+**Visual Context**: Monochrome, high-contrast cinematic realism — evoking tension, secrecy, and oppressive intimacy of Lower East Side tenements (1910–1914). No color. No gradients. Strict tonal hierarchy via texture, edge sharpness, and controlled alpha decay.
+
+---
+
+## 1. Canvas & Scaling Mode
+- **Canvas Scaler**: `Scale With Screen Size`  
+- **Reference Resolution**: `1920×1080` (full HD baseline)  
+- **Match Mode**: `Match Width Or Height = 0.5` (balanced scaling for both portrait/landscape UI insets)  
+- **Physical Constraint**: All UI elements must remain legible at ≥120% scale on 1080p; no pixel-perfect raster assumptions — vector-aligned layout only.
+
+---
+
+## 2. Anchor Points & Layout Bounds
+- **Root Canvas**: Anchored `Stretch` (top-left → bottom-right) with `Pos X/Y = 0`, `Width/Height = 0`.  
+- **Dialogue Panel**:  
+  - Anchor Min: `(0.15, 0.1)`  
+  - Anchor Max: `(0.85, 0.35)`  
+  - Pivot: `(0.5, 0.5)`  
+  - Ensures consistent safe-zone margin (15% horizontal, 10% vertical) across all aspect ratios.  
+- **Bubble Containers**: Dynamic height; fixed max width = `70%` of panel width.
+
+---
+
+## 3. Font Asset Requirements
+- **Primary Font**: `Cinetype Mono Bold` (monospace) *or* `Rockwell Bold` (slab-serif) — both licensed for Unity runtime embedding.  
+- **Size**: `21pt` base size — **not scalable**. Scaled via `CanvasScaler` only.  
+- **Rendering**:  
+  - `Font Style`: Bold only (no italic/regular variants used)  
+  - `Character Spacing`: `+0.25` (tightened readability under high-contrast)  
+  - `Line Spacing`: `1.1`  
+- **Fallback Stack**: `Cinetype Mono Bold → Rockwell Bold → Liberation Mono Bold`  
+- **Required Glyph Range**: ASCII + Latin-1 Supplement (U+0000–U+00FF); no emoji or CJK.
+
+---
+
+## 4. Bubble Alignment Logic
+| Speaker Type | Horizontal Anchor | Justification | Notes |
+|--------------|-------------------|---------------|-------|
+| **User (Player)** | Centered in panel (`Anchor Min/Max X = 0.5`) | Center-aligned text | Always appears *centered*, never left/right shifted. Reinforces agency-in-constraint. |
+| **NPC (All)** | Alternating per utterance: `Left` → `Right` → `Left`… | Left-aligned (L), Right-aligned (R) | First NPC bubble: anchored `Min=(0.15,0.1)`, `Max=(0.55,0.35)` → L-aligned. Next: `Min=(0.45,0.1)`, `Max=(0.85,0.35)` → R-aligned. Enforces spatial tension without breaking frame integrity. |
+
+> ✅ *No stacking*: Each bubble occupies full vertical slot; no overlap or z-or
+
+[FILES AFFECTED]
+
+[EXPERIENCE]
+  
+═════════════════════════════════════════════════════

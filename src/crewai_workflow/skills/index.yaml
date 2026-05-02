@@ -1,0 +1,71 @@
+# Skills 索引
+# Agent 在执行任务时，根据需要查阅对应的 skill 文档
+#
+# Skill 文件路径基于本项目根目录：
+#   src/crewai_workflow/skills/<skill_name>.md
+
+# ═══════════════════════════════════════════════════════════
+# 已实现的 Skills
+# ═══════════════════════════════════════════════════════════
+
+comfyui_image_generation:
+  file: comfyui_image_generation.md
+  description: "ComfyUI 图像生成 — HTTP API 提交工作流、轮询结果、获取输出图片。已验证可用流程"
+  relevant_agents: [comfyui_agent, concept_artist]
+
+# ═══════════════════════════════════════════════════════════
+# Agent Skills 标签映射
+# ═══════════════════════════════════════════════════════════
+# 以下是各 agent YAML 中声明的 skills 标签，
+# 用于标识 agent 能力范围。未来可按需补充对应 skill 文件。
+
+# project_manager
+#   task_decomposition, dependency_analysis, checklist_generation, requirement_parsing
+
+# plan_maker
+#   task_decomposition, dependency_analysis, agent_assignment
+
+# project_structure_manager
+#   unity_project_structure, file_manifest_generation, directory_inspection, path_convention
+
+# system_designer
+#   system_design, parameter_specification, gameplay_mechanics, technical_documentation
+
+# level_designer
+#   level_blockout, spatial_layout, encounter_pacing, metric_specification
+
+# narrative_designer
+#   dialogue_writing, lore_creation, quest_text, character_description
+
+# technical_artist
+#   shader_authoring, pipeline_configuration, model_conversion, performance_optimization
+
+# unity_developer
+#   csharp_scripting, unity_prefab, unity_configuration, component_architecture
+
+# art_director
+#   visual_direction, style_definition, color_palette, asset_specification
+
+# concept_artist
+#   concept_art, character_design, environment_painting, visual_reference
+
+# comfyui_agent
+#   comfyui_operation, image_generation, workflow_execution, prompt_optimization
+
+# modeler_3d
+#   3d_modeling, topology_optimization, uv_unwrapping, texture_mapping
+
+# animator
+#   animation_authoring, rig_setup, animation_clip, unity_animation
+
+# vfx_artist
+#   particle_system, vfx_optimization, shader_effects, unity_vfx_graph
+
+# ui_ux_designer
+#   ugui_layout, ui_toolkit, canvas_design, responsive_ui
+
+# audio_designer
+#   audio_integration, sound_design, unity_audio, audio_mixing
+
+# qa_engineer
+#   test_verification, bug_reporting, reproduction_steps, done_condition_check

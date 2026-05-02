@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #3b82f6;
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-error: #ef4444;
+  --color-muted: #71717a;
+  --sidebar-width-collapsed: 64px;
+  --sidebar-width-expanded: 200px;
+  --logo-bar-width: 48px;
+  --ai-panel-width: 360px;
+  --log-bar-height-collapsed: 32px;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 虚拟滚动列表基础样式 */
+.virtual-scroll-container {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 拖拽调整高度的手柄 */
+.resize-handle {
+  cursor: ns-resize;
+  height: 4px;
+  transition: background-color 0.15s;
+}
+.resize-handle:hover {
+  background-color: var(--color-primary);
+}
+
+/* 脉动动画 (运行中任务) */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}

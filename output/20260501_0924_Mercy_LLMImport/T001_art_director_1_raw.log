@@ -1,0 +1,84 @@
+LLM 工具调用参数格式错误: Error code: 400 - {'error': {'message': '<400> InternalError.Algo.InvalidParameter: The "function.arguments" parameter of the code model must be in JSON format.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_parameter_error'}, 'id': 'chatcmpl-1047b8d5-b4a0-9550-a497-2ee161c0fa18', 'request_id': '1047b8d5-b4a0-9550-a497-2ee161c0fa18'}
+Traceback (most recent call last):
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\src\crewai_workflow\harness.py", line 596, in _execute_task
+    result = crew.kickoff()
+             ^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\crew.py", line 956, in kickoff
+    result = self._run_sequential_process()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\crew.py", line 1399, in _run_sequential_process
+    return self._execute_tasks(self.tasks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\crew.py", line 1496, in _execute_tasks
+    task_output = task.execute_sync(
+                  ^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\task.py", line 565, in execute_sync
+    return self._execute_core(agent, context, tools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\task.py", line 862, in _execute_core
+    raise e  # Re-raise the exception after emitting the event
+    ^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\task.py", line 769, in _execute_core
+    result = agent.execute_task(
+             ^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 782, in execute_task
+    result = self._handle_execution_error(e, task, context, tools)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 692, in _handle_execution_error
+    return self.execute_task(task, context, tools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 782, in execute_task
+    result = self._handle_execution_error(e, task, context, tools)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 692, in _handle_execution_error
+    return self.execute_task(task, context, tools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 782, in execute_task
+    result = self._handle_execution_error(e, task, context, tools)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 691, in _handle_execution_error
+    self._check_execution_error(e, task)
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 671, in _check_execution_error
+    raise e
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 769, in execute_task
+    result = self._execute_without_timeout(task_prompt, task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agent\core.py", line 836, in _execute_without_timeout
+    self.agent_executor.invoke(
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agents\crew_agent_executor.py", line 212, in invoke
+    formatted_answer = self._invoke_loop()
+                       ^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agents\crew_agent_executor.py", line 307, in _invoke_loop
+    return self._invoke_loop_native_tools()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agents\crew_agent_executor.py", line 553, in _invoke_loop_native_tools
+    raise e
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\agents\crew_agent_executor.py", line 467, in _invoke_loop_native_tools
+    formatted_answer = handle_max_iterations_exceeded(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\utilities\agent_utils.py", line 291, in handle_max_iterations_exceeded
+    answer = llm.call(
+             ^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\llms\providers\openai\completion.py", line 443, in call
+    return self._call_completions(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\llms\providers\openai\completion.py", line 483, in _call_completions
+    return self._handle_completion(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\llms\providers\openai\completion.py", line 1745, in _handle_completion
+    raise e from e
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\crewai\llms\providers\openai\completion.py", line 1636, in _handle_completion
+    response: ChatCompletion = self._get_sync_client().chat.completions.create(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\openai\_utils\_utils.py", line 287, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 1211, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\openai\_base_client.py", line 1314, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClaudeData\Claude-CrewAIWorkflow\.venv\Lib\site-packages\openai\_base_client.py", line 1087, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': '<400> InternalError.Algo.InvalidParameter: The "function.arguments" parameter of the code model must be in JSON format.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_parameter_error'}, 'id': 'chatcmpl-1047b8d5-b4a0-9550-a497-2ee161c0fa18', 'request_id': '1047b8d5-b4a0-9550-a497-2ee161c0fa18'}

@@ -7,13 +7,13 @@ CrewFactory — PRD task → CrewAI Crew 实例映射桥梁
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any
 
 import yaml
-from crewai import Agent, Crew, LLM, Process, Task
+from crewai import Agent, Crew, Process, Task
 
+from crewai_workflow.llm_factory import make_llm
 from crewai_workflow.mcp_config import get_agent_mcps
 from crewai_workflow.path_config import get_unity_project_root
 from crewai_workflow.rule import UNIVERSAL_AGENT_RULES
@@ -112,7 +112,13 @@ class CrewFactory:
                 self._agent_configs[agent_key] = config
                 return config
 
-        raise ValueError(f"Agent 配置不存在: {agent_key}")
+        # 生成友好的错误提示
+        available_agents = sorted([f.stem for f in AGENTS_DIR.glob("*.yaml")])
+        raise ValueError(
+            f"Agent 配置不存在: '{agent_key}'\n"
+            f"可用的 Agent 列表: {', '.join(available_agents)}\n"
+            f"请检查 Planner 生成的 PRD 中 agent 字段是否正确。"
+        )
 
     # ── Agent 构建 ──────────────────────────────────────
 
@@ -120,14 +126,7 @@ class CrewFactory:
         """从配置构建 CrewAI Agent"""
         # LLM
         model = config.get("model", "qwen-plus")
-        llm = LLM(
-            model=f"dashscope/{model}",
-            api_key=os.getenv("OPENAI_API_KEY", ""),
-            base_url=os.getenv(
-                "OPENAI_API_BASE",
-                "https://dashscope.aliyuncs.com/compatible-mode/v1",
-            ),
-        )
+        llm = make_llm(model)
 
         # Tools
         preset = config.get("tools", {}).get("preset", "web")
@@ -135,7 +134,7 @@ class CrewFactory:
 
         # MCPs
         mcps_list = config.get("mcps", [])
-        mcps = get_agent_mcps(agent_key) if mcps_list else None
+        mcps = get_agent_mcps(agent_key, project_root=self._project_root) if mcps_list else None
 
         return Agent(
             role=config.get("role", agent_key),
@@ -165,6 +164,20 @@ class CrewFactory:
             ]
         return []  # "web" preset
 
+    @staticmethod
+    def _get_tool_output_dirs_for_agent(agent_config: dict) -> dict[str, str]:
+        """根据 agent 使用的 MCP 返回对应的工具输出目录"""
+        from crewai_workflow.path_config import _load
+        cfg = _load()
+        all_dirs = cfg.get("tool_output_dirs", {})
+
+        mcps = agent_config.get("mcps", [])
+        result = {}
+        for mcp_name in mcps:
+            if mcp_name in all_dirs:
+                result[mcp_name] = all_dirs[mcp_name]
+        return result
+
     # ── Task Description 组装 ──────────────────────────
 
     def _build_task_description(
@@ -177,27 +190,57 @@ class CrewFactory:
     ) -> str:
         """
         组装完整的 Task description：
-        1. PRD task.description（核心指令）
-        2. 交付物清单
-        3. 约束（constraints）
-        4. 全局纪律
-        5. 经验记忆（如有）
-        6. 文档引用
+        1. 任务描述（prd_task.description）
+        2. 交付物清单（从 manifest 获取绝对路径，或 fallback 内联计算）
+        3. Agent 专属约束（仅 agent YAML 中去重后的特有约束）
+        4. 全局纪律（UNIVERSAL_AGENT_RULES）
+        5. 经验记忆
+        6. 参考文档（PRD 路径 + manifest 路径）
         """
         parts: list[str] = []
+        task_id = prd_task.get("id", "")
+
+        # 尝试从 manifest 读取路径信息
+        manifest = self._load_manifest(file_manifest_ref) if file_manifest_ref else {}
+        project_root = manifest.get("project_root", self._project_root)
+
+        # 路径信息
+        parts.append("## 路径信息")
+        parts.append(f"项目根目录: {project_root}")
+
+        # 工具输出目录（优先从 manifest 读取，fallback 内联计算）
+        tool_output_dirs = manifest.get("tool_output_dirs", {})
+        if not tool_output_dirs:
+            tool_output_dirs = self._get_tool_output_dirs_for_agent(agent_config)
+        if tool_output_dirs:
+            parts.append("工具输出目录（生成的文件会出现在这里）:")
+            for tool_name, tool_dir in tool_output_dirs.items():
+                parts.append(f"  - {tool_name}: {tool_dir}")
 
         # 核心指令
-        parts.append("## 任务描述")
+        parts.append("\n## 任务描述")
         parts.append(prd_task.get("description", ""))
 
-        # 交付物
-        deliverables = prd_task.get("deliverables", [])
+        # 交付物清单（从 manifest 获取，fallback 内联计算）
+        manifest_deliverables = (
+            manifest.get("tasks", {}).get(task_id, {}).get("deliverables", [])
+        )
+        deliverables = manifest_deliverables if manifest_deliverables else prd_task.get("deliverables", [])
         if deliverables:
-            parts.append("\n## 交付物清单")
+            parts.append("\n## 交付物清单（必须将文件放置到以下绝对路径）")
             for d in deliverables:
-                path = d.get("path", "")
+                abs_path = d.get("absolute_path", "")
+                if not abs_path:
+                    rel_path = d.get("path", d.get("relative_path", ""))
+                    abs_path = str(Path(project_root) / rel_path) if project_root and rel_path else ""
                 ftype = d.get("type", "file")
-                parts.append(f"  - {path} ({ftype})")
+                parts.append(f"  - {abs_path} ({ftype})")
+            parts.append(
+                "\n⚠️ 重要: 上述是绝对路径，文件系统工具的所有操作必须使用绝对路径。"
+                "如果你的工具将文件生成在工具输出目录，"
+                "你必须使用 move_file/copy 将文件从工具输出目录移动到上述交付路径。"
+                "QA 只会检查上述路径是否存在文件。"
+            )
 
         # 约束
         constraints = prd_task.get("constraints", [])
@@ -222,3 +265,12 @@ class CrewFactory:
             parts.append(f"FILE MANIFEST: {file_manifest_ref}")
 
         return "\n".join(parts)
+
+    @staticmethod
+    def _load_manifest(file_manifest_ref: str) -> dict:
+        """从 manifest 文件读取，失败则返回空 dict（触发 fallback）"""
+        path = Path(file_manifest_ref)
+        if path.exists():
+            with open(path, "r", encoding="utf-8") as f:
+                return yaml.safe_load(f) or {}
+        return {}

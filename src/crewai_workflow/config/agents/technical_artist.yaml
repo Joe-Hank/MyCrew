@@ -17,16 +17,12 @@ backstory: >
 
 model: "qwen-coder-plus"
 tools:
-  preset: "read"
+  preset: "full_file"
 mcps: ["unity", "filesystem", "tavily"]
 permission_mode: "read_only"
 max_iter: 3
 
 constraints:
-  - "不要自行扩展需求范围"
-  - "不要创建不在交付物清单中的文件"
-  - "不要修改不在当前任务范围内的文件"
-  - "工具调用失败 2 次后停止重试，如实报告"
   - "不要重新设计渲染管线或资产工作流，只执行指定的技术美术任务"
 
 skills: ["shader_authoring", "pipeline_configuration", "model_conversion", "performance_optimization"]

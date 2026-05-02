@@ -1,0 +1,68 @@
+═══ Task Execution Log ═══════════════════════════════
+Task ID    : T001
+Agent      : art_director
+Started    : 2026-05-01T08:30:09
+Finished   : 2026-05-01T08:31:52
+Duration   : 0:01:42
+Status     : completed
+═════════════════════════════════════════════════════
+
+[INSTRUCTION]
+
+
+[EXECUTION OUTPUT]
+# UI Dialogue Specification: 1910s Industrial NYC Slums — Monochrome Cinematic Chat Interface
+
+**Document ID**: `UI_SPEC_MERCY_1910_DIALOGUE_V1`  
+**Last Updated**: 2026-05-02  
+**Target Engine**: Unity 2022.3+ (UGUI)  
+**Visual Era Anchor**: 1910s Lower East Side tenements — monochrome film stock (orthochromatic), high-contrast silver gelatin printing, grain texture, oppressive framing.
+
+---
+
+## 1. Canvas Anchoring & Root Layout  
+- **Canvas Type**: `Screen Space - Overlay`, `Render Mode`: `Screen Space - Overlay` (no camera dependency)  
+- **Canvas Scaler**: `Scale With Screen Size`, Reference Resolution: `1920×1080`, Match: `Width Or Height = 1`, `Reference Pixels Per Unit = 100`  
+- **Root RectTransform**:  
+  - `Anchor Min/Max`: `(0.5, 0.15) → (0.5, 0.15)` (centered horizontally, anchored 15% from bottom)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Position`: `(0, 0, 0)`  
+  - `Size Delta`: `(0, 0)` → dynamically constrained by content + safe margins  
+- **Safe Margins**: `Left/Right = 8% of screen width`, `Bottom = 12%`, `Top = 8%` (to avoid status bar/UI chrome)  
+
+## 2. Input Field (User Typing Area)  
+- **Rect Transform**:  
+  - `Anchor Min/Max`: `(0.5, 0.05) → (0.5, 0.05)` (centered horizontally, 5% from bottom edge)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Size Delta`: `(720, 72)` (fixed width; height scales with font + padding)  
+- **Text Component**:  
+  - `Font`: Embedded `LFT Etica Mono Bold` (monospaced, industrial typewriter weight, no serifs)  
+  - `Font Size`: `21pt` (absolute, *not* scaled)  
+  - `Alignment`: `Center`, `Vertical Alignment`: `Middle`  
+  - `Line Spacing`: `1.0`, `Rich Text`: `Disabled`  
+- **Background Sprite**: `UI_Bg_Input_SlateGray_15pct` (subtle 15% opacity `#2A2A2A` fill on `#0C0C0C` base)  
+- **Caret**: `#E0E0E0`, `Blink Rate`: `0.85s`, `Blink Style`: `Solid bar`, `Width`: `2px`  
+
+## 3. Chat Window (History Display)  
+- **Rect Transform**:  
+  - `Anchor Min/Max`: `(0.5, 0.25) → (0.5, 0.85)` (centered horizontally, spans from 25% to 85% vertical)  
+  - `Pivot`: `(0.5, 0.5)`  
+  - `Size Delta`: `(-144, -144)` → ensures **≤ 67% screen height**, **≤ 80% screen width**, with dynamic clamping  
+- **Content Size Fitter**: `Vertical Fit = Preferred Size`, `Horizontal Fit = Unconstrained`  
+- **Child Content Anchor**: `Top`, `Pivot Y = 1.0`, `Anchored Position Y = 0` → scroll origin at top  
+
+## 4. Dialogue Bubble Styling & Alignment Rules  
+- **Bubble Prefab Base**: `DialogueBubble_Monochrome_1910`  
+- **Alignment Logic** (per bubble):  
+  - `User messages`: `HorizontalAlignment = Center`, `RectTransform Anchor X = (0.5, 0.5)`  
+  - `NPC messages`: `Alternating alignment per speaker turn`:  
+    - First NPC message in session → `Left-aligned` (`Anchor Min/Max = (0.05, 0) → (0.05, 0)`, `Pivot = (0, 0.5)`)  
+    - Second NPC message → `Right-aligned` (`Anchor Min/Max = (0.95, 0) → (0.95, 0)`, `Pivot = (1, 0.5)`)  
+    - Third → repeat pattern (`Left → Right → Left...`) — *stateless toggle per new NPC utterance*  
+- **Bubble Dime
+
+[FILES AFFECTED]
+
+[EXPERIENCE]
+  
+═════════════════════════════════════════════════════

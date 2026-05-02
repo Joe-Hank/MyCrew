@@ -20,14 +20,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from crewai_workflow.path_config import get_allowed_roots, get_flow_paths
+from crewai_workflow.path_config import get_allowed_roots, get_defaults
 
-# flow → 需要的 MCP 列表（通用配置，按需扩展）
-_FLOW_MCPS: dict[str, list[str]] = {
-    "simple": ["Unity"],
-    "complex": ["Unity", "Blender"],
-    "complete": ["Unity", "Blender"],
-}
+# 默认需要检查的 MCP 列表
+_DEFAULT_MCPS: list[str] = ["Unity"]
 
 
 def _check_mark(ok: bool) -> str:
@@ -44,9 +40,9 @@ def _check_api_key() -> tuple[bool, str]:
     return False, "API Key — not set (need OPENAI_API_KEY or OPENAI_API_BASE)"
 
 
-def _check_paths(flow_name: str) -> list[tuple[bool, str]]:
+def _check_paths() -> list[tuple[bool, str]]:
     results = []
-    roots = get_allowed_roots(flow_name)
+    roots = get_allowed_roots()
     for root in roots:
         exists = Path(root).exists()
         results.append((exists, f"Path: {root}"))
@@ -110,9 +106,9 @@ def _check_mcp_env(name: str) -> tuple[bool, str]:
     return True, f"MCP: {name}"
 
 
-def _check_mcps(flow_name: str) -> list[tuple[bool, str]]:
+def _check_mcps() -> list[tuple[bool, str]]:
     results = []
-    needed = _FLOW_MCPS.get(flow_name, [])
+    needed = _DEFAULT_MCPS
 
     for mcp_name in needed:
         if mcp_name == "Unity":
@@ -153,9 +149,69 @@ def _check_mcps(flow_name: str) -> list[tuple[bool, str]]:
     return results
 
 
-def run_preflight(flow_name: str) -> bool:
+def scan_instruction_deliverables(yaml_path: str | Path, project_root: str = "") -> str:
+    """
+    扫描指令文件中声明的交付物路径，检查哪些已存在。
+
+    返回可直接注入 Planner prompt 的上下文文本。
+    """
+    import yaml as _yaml
+
+    yaml_path = Path(yaml_path)
+    if not yaml_path.exists():
+        return ""
+
+    with open(yaml_path, "r", encoding="utf-8") as f:
+        instruction = _yaml.safe_load(f) or {}
+
+    # 确定项目根目录
+    root_str = project_root
+    if not root_str:
+        root_str = instruction.get("options", {}).get("unity_project_root", "")
+    if not root_str:
+        root_str = get_defaults().get("unity_project_root", "")
+    if not root_str:
+        return ""
+
+    root = Path(root_str)
+    deliverables = instruction.get("deliverables", [])
+    if not deliverables:
+        return ""
+
+    lines = [f"项目根目录: {root}"]
+    existing = []
+    missing = []
+
+    for d in deliverables:
+        rel_path = d.get("path", "") if isinstance(d, dict) else str(d)
+        desc = d.get("description", "") if isinstance(d, dict) else ""
+        if not rel_path:
+            continue
+
+        abs_path = root / rel_path
+        if abs_path.exists():
+            size = abs_path.stat().st_size
+            existing.append(f"  ✓ {rel_path} (已存在, {size} bytes) — {desc}")
+        else:
+            parent_exists = abs_path.parent.exists()
+            if parent_exists:
+                missing.append(f"  □ {rel_path} (不存在, 父目录已有) — {desc}")
+            else:
+                missing.append(f"  □ {rel_path} (不存在, 父目录也缺失) — {desc}")
+
+    if existing:
+        lines.append("已存在的文件:")
+        lines.extend(existing)
+    if missing:
+        lines.append("不存在的文件:")
+        lines.extend(missing)
+
+    return "\n".join(lines)
+
+
+def run_preflight() -> bool:
     """执行运行前检查，返回是否可以继续"""
-    print(f"\n[Preflight] {flow_name} flow")
+    print("\n[Preflight]")
     print("-" * 50)
 
     all_checks: list[tuple[bool, str]] = []
@@ -167,7 +223,7 @@ def run_preflight(flow_name: str) -> bool:
     is_fatal.append(True)
 
     # 2. Paths (fatal)
-    for ok, label in _check_paths(flow_name):
+    for ok, label in _check_paths():
         all_checks.append((ok, label))
         is_fatal.append(True)
 
@@ -177,7 +233,7 @@ def run_preflight(flow_name: str) -> bool:
         is_fatal.append(True)
 
     # 4. MCPs (Unity is fatal, others are warnings)
-    for ok, label in _check_mcps(flow_name):
+    for ok, label in _check_mcps():
         all_checks.append((ok, label))
         fatal = "Unity" in label and "optional" not in label.lower()
         is_fatal.append(fatal)
@@ -189,7 +245,6 @@ def run_preflight(flow_name: str) -> bool:
         mark = _check_mark(ok)
         prefix = "  "
         if not ok and not fatal:
-            prefix = "  "
             warnings += 1
         elif not ok:
             errors += 1
@@ -204,7 +259,7 @@ def run_preflight(flow_name: str) -> bool:
             try:
                 choice = input("  Retry (r) / Continue anyway (c) / Quit (q): ").strip().lower()
                 if choice in ("r", "retry"):
-                    return run_preflight(flow_name)
+                    return run_preflight()
                 if choice in ("c", "continue"):
                     return True
                 if choice in ("q", "quit"):

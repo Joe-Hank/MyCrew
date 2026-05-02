@@ -1,0 +1,101 @@
+project_root: D:\UnityProjects\Mercy_1910
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: art_director
+    deliverables:
+    - relative_path: Docs/Design/DialogueUI_PRD_v1.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Docs\Design\DialogueUI_PRD_v1.md
+      type: document
+      status: pending
+    status: pending
+  T002:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Assets/Art/UI/Dialogue/Bubbles/Bubble_User_Center.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Art\UI\Dialogue\Bubbles\Bubble_User_Center.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Art/UI/Dialogue/Bubbles/Bubble_NPC_Left.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Art\UI\Dialogue\Bubbles\Bubble_NPC_Left.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Art/UI/Dialogue/Bubbles/Bubble_NPC_Right.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Art\UI\Dialogue\Bubbles\Bubble_NPC_Right.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Art/UI/Dialogue/InputField/InputField_Base.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Art\UI\Dialogue\InputField\InputField_Base.png
+      type: texture
+      status: pending
+    - relative_path: Assets/Art/UI/Dialogue/InputField/InputField_Focus.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Art\UI\Dialogue\InputField\InputField_Focus.png
+      type: texture
+      status: pending
+    status: pending
+  T003:
+    agent: ui_ux_designer
+    deliverables:
+    - relative_path: Assets/Scripts/UI/LLM_DialogueUI.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\UI\LLM_DialogueUI.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Prefabs/UI/LLM_DialogueUI.prefab
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Prefabs\UI\LLM_DialogueUI.prefab
+      type: prefab
+      status: pending
+    - relative_path: Assets/Scenes/Shared/LLM_DialogueUI_SceneSetup.unity
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scenes\Shared\LLM_DialogueUI_SceneSetup.unity
+      type: scene
+      status: pending
+    status: pending
+  T004:
+    agent: unity_developer
+    deliverables:
+    - relative_path: Assets/Scripts/Managers/LLMChatManager.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\Managers\LLMChatManager.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Scripts/Interfaces/IDialogueHandler.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\Interfaces\IDialogueHandler.cs
+      type: csharp
+      status: pending
+    - relative_path: Assets/Scripts/Extensions/TextBubbleExtensions.cs
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Scripts\Extensions\TextBubbleExtensions.cs
+      type: csharp
+      status: pending
+    status: pending
+  T005:
+    agent: technical_artist
+    deliverables:
+    - relative_path: Assets/Shaders/DialogueFilmicUnlit.shader
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Shaders\DialogueFilmicUnlit.shader
+      type: shader
+      status: pending
+    - relative_path: Assets/Materials/UI/Dialogue_Bubble_Material.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Materials\UI\Dialogue_Bubble_Material.mat
+      type: file
+      status: pending
+    - relative_path: Assets/Materials/UI/InputField_Base_Material.mat
+      absolute_path: D:\UnityProjects\Mercy_1910\Assets\Materials\UI\InputField_Base_Material.mat
+      type: file
+      status: pending
+    status: pending
+  T006:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Reports/QA/LLM_DialogueUI_Integration_Test_v1.md
+      absolute_path: D:\UnityProjects\Mercy_1910\Reports\QA\LLM_DialogueUI_Integration_Test_v1.md
+      type: document
+      status: pending
+    - relative_path: Screenshots/QA/LLM_DialogueUI_Toggle_Normal.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Screenshots\QA\LLM_DialogueUI_Toggle_Normal.png
+      type: texture
+      status: pending
+    - relative_path: Screenshots/QA/LLM_DialogueUI_History_Fade.png
+      absolute_path: D:\UnityProjects\Mercy_1910\Screenshots\QA\LLM_DialogueUI_History_Fade.png
+      type: texture
+      status: pending
+    status: pending

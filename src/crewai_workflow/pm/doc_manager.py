@@ -74,6 +74,32 @@ class DocManager:
         self.save_prd(prd)
         return prd
 
+    # ── file_manifest.yaml 操作 ─────────────────────────
+
+    def save_manifest(self, manifest: dict) -> Path:
+        """保存 file_manifest.yaml 到项目目录"""
+        path = self._project_dir / "file_manifest.yaml"
+        self._write_yaml(path, manifest)
+        return path
+
+    def load_manifest(self) -> dict:
+        """加载 file_manifest.yaml"""
+        path = self._project_dir / "file_manifest.yaml"
+        if not path.exists():
+            return {}
+        return self._read_yaml(path)
+
+    def update_manifest_task_status(self, task_id: str, status: str) -> None:
+        """更新 manifest 中指定任务的 status"""
+        manifest = self.load_manifest()
+        if not manifest:
+            return
+        for tid, task_info in manifest.get("tasks", {}).items():
+            if tid == task_id:
+                task_info["status"] = status
+                break
+        self.save_manifest(manifest)
+
     # ── 检查点操作 ──────────────────────────────────────
 
     def save_checkpoint(
@@ -116,11 +142,17 @@ class DocManager:
         agent_name: str,
         seq: int,
         content: str,
+        raw_output: str = "",
     ) -> Path:
-        """写入任务执行日志"""
+        """写入任务执行日志，同时保存原始输出到 _raw 文件"""
         filename = f"{task_id}_{agent_name}_{seq}.log"
         path = self._project_dir / filename
         path.write_text(content, encoding="utf-8")
+
+        if raw_output:
+            raw_path = self._project_dir / f"{task_id}_{agent_name}_{seq}_raw.log"
+            raw_path.write_text(raw_output, encoding="utf-8")
+
         return path
 
     def write_qa_log(
