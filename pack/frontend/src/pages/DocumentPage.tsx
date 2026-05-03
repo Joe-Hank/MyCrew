@@ -60,7 +60,7 @@ function FilePreview({ path }: { path: string }) {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${API}/documents/content?path=${encodeURIComponent(path)}`)
+    fetch(`${API}/docs/content?path=${encodeURIComponent(path)}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.ok) setContent(d.data.content);
@@ -100,7 +100,7 @@ export function DocumentPage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetch(`${API}/documents?category=${category}`)
+    fetch(`${API}/docs/tree?category=${category}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.ok) setFiles(d.data);

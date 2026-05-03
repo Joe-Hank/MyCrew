@@ -36,11 +36,11 @@ class AgentService:
 
     async def list_agents(self) -> list[dict[str, Any]]:
         """列出所有 Agent 配置"""
-        agents: list[dict[str, Any]] = []
+        raw_agents: list[dict[str, Any]] = []
 
         if not self._agents_dir.exists():
             logger.warning("Agents dir not found: %s", self._agents_dir)
-            return agents
+            return raw_agents
 
         for yaml_file in sorted(self._agents_dir.glob("*.yaml")):
             try:
@@ -49,14 +49,14 @@ class AgentService:
                     # 单 agent 文件
                     data["_key"] = yaml_file.stem
                     data["_file"] = str(yaml_file)
-                    agents.append(data)
+                    raw_agents.append(data)
                 elif isinstance(data, list):
                     # 多 agent 文件
                     for item in data:
                         if isinstance(item, dict):
                             item.setdefault("_key", yaml_file.stem)
                             item["_file"] = str(yaml_file)
-                            agents.append(item)
+                            raw_agents.append(item)
             except Exception:
                 logger.exception("Failed to read agent file: %s", yaml_file)
 
@@ -67,17 +67,17 @@ class AgentService:
                 if isinstance(data, dict):
                     data["_key"] = yaml_file.stem
                     data["_file"] = str(yaml_file)
-                    agents.append(data)
+                    raw_agents.append(data)
             except Exception:
                 logger.exception("Failed to read agent file: %s", yaml_file)
 
-        return agents
+        return [self._normalize_agent(a) for a in raw_agents]
 
     async def get_agent(self, key: str) -> dict[str, Any]:
         """获取单个 Agent 配置"""
         agents = await self.list_agents()
         for agent in agents:
-            if agent.get("_key") == key:
+            if agent.get("key") == key:
                 return agent
         raise FileNotFoundError(f"Agent not found: {key}")
 
@@ -121,19 +121,29 @@ class AgentService:
                 continue
             try:
                 content = py_file.read_text(encoding="utf-8", errors="replace")
-                crew_info: dict[str, Any] = {
-                    "name": py_file.stem,
-                    "file": str(py_file),
-                    "agents": [],
-                }
-                # 简单解析: 查找 agent 引用
+                agent_refs: list[str] = []
+                task_count = 0
+                process_type = "sequential"
+                # 简单解析: 查找 agent 引用、task 数量、process 类型
                 for line in content.splitlines():
                     stripped = line.strip()
                     if "Agent(" in stripped or "agent" in stripped.lower():
                         if "=" in stripped:
                             var_name = stripped.split("=")[0].strip()
                             if var_name and not var_name.startswith("#"):
-                                crew_info["agents"].append(var_name)
+                                agent_refs.append(var_name)
+                    if "Task(" in stripped:
+                        task_count += 1
+                    if "hierarchical" in stripped.lower():
+                        process_type = "hierarchical"
+                crew_info: dict[str, Any] = {
+                    "key": py_file.stem,
+                    "name": py_file.stem,
+                    "file": str(py_file),
+                    "agents": agent_refs,
+                    "process_type": process_type,
+                    "task_count": task_count,
+                }
                 crews.append(crew_info)
             except Exception:
                 logger.exception("Failed to parse crew file: %s", py_file)
@@ -172,6 +182,27 @@ class AgentService:
     # ------------------------------------------------------------------
     # 内部
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _normalize_agent(raw: dict[str, Any]) -> dict[str, Any]:
+        """将 YAML 原始数据规范化为前端 AgentConfig 格式"""
+        key = raw.get("_key", "unknown")
+        return {
+            "key": key,
+            "name": raw.get("name", key),
+            "role": raw.get("role", ""),
+            "goal": raw.get("goal", ""),
+            "backstory": raw.get("backstory", ""),
+            "model": raw.get("model", raw.get("llm", "")),
+            "tools_preset": raw.get("tools_preset", ""),
+            "mcps": raw.get("mcps", raw.get("tools", [])) or [],
+            "constraints": raw.get("constraints", []) or [],
+            "available": True,
+            "unavailable_reason": None,
+            # 保留内部字段供 update 使用
+            "_key": key,
+            "_file": raw.get("_file", ""),
+        }
 
     @staticmethod
     def _read_yaml(path: Path) -> Any:
