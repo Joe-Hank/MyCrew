@@ -1,0 +1,65 @@
+project_root: D:\UnityProjects\Not Guilty
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: project_structure_manager
+    deliverables:
+    - relative_path: output/git_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\git_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T002:
+    agent: qa_engineer
+    deliverables:
+    - relative_path: output/tavily_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\tavily_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T003:
+    agent: ui_ux_designer
+    deliverables:
+    - relative_path: output/figma_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\figma_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T004:
+    agent: modeler_3d
+    deliverables:
+    - relative_path: output/blender_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\blender_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T005:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: output/comfyui_test_result.png
+      absolute_path: D:\UnityProjects\Not Guilty\output\comfyui_test_result.png
+      type: texture
+      status: pending
+    - relative_path: output/comfyui_test_report.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\comfyui_test_report.txt
+      type: document
+      status: pending
+    status: pending
+  T006:
+    agent: unity_developer
+    deliverables:
+    - relative_path: output/unity_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\output\unity_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T007:
+    agent: technical_artist
+    deliverables:
+    - relative_path: output/504_mcp_test_report.md
+      absolute_path: D:\UnityProjects\Not Guilty\output\504_mcp_test_report.md
+      type: document
+      status: pending
+    status: pending

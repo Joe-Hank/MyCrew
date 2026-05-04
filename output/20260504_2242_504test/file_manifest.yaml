@@ -1,0 +1,65 @@
+project_root: D:\UnityProjects\Not Guilty
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: project_manager
+    deliverables:
+    - relative_path: Assets/TestOutput/git_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\git_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T002:
+    agent: qa_engineer
+    deliverables:
+    - relative_path: Assets/TestOutput/tavily_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\tavily_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T003:
+    agent: project_manager
+    deliverables:
+    - relative_path: Assets/TestOutput/figma_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\figma_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T004:
+    agent: modeler_3d
+    deliverables:
+    - relative_path: Assets/TestOutput/blender_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\blender_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T005:
+    agent: comfyui_agent
+    deliverables:
+    - relative_path: Assets/TestOutput/comfy_test_image.png
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\comfy_test_image.png
+      type: texture
+      status: pending
+    - relative_path: Assets/TestOutput/comfy_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\comfy_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T006:
+    agent: unity_developer
+    deliverables:
+    - relative_path: Assets/TestOutput/unity_test_result.txt
+      absolute_path: D:\UnityProjects\Not Guilty\Assets\TestOutput\unity_test_result.txt
+      type: document
+      status: pending
+    status: pending
+  T007:
+    agent: narrative_designer
+    deliverables:
+    - relative_path: output/504_mcp_test_report.md
+      absolute_path: D:\UnityProjects\Not Guilty\output\504_mcp_test_report.md
+      type: document
+      status: pending
+    status: pending

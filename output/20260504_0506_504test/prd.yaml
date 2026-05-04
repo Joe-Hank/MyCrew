@@ -1,0 +1,167 @@
+version: '1.0'
+metadata:
+  project_name: 504test
+  created_at: '2026-05-04T05:06:45'
+  source_instruction: F:/ClaudeData/MyCrew_v2/src/crewai_workflow/config/instructions/504test.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-04T05:06:45'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Test Git MCP connectivity
+  description: Use Git MCP to retrieve the last 3 commit records from the repository
+    at F:\ClaudeData\MyCrew_v2. Output raw commit hash, author, date, and message
+    for each.
+  agent: project_manager
+  crew: planning_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not modify the repository or perform any write operations
+  - Do not parse or reformat commit data beyond listing the required fields
+- id: T002
+  title: Test Tavily MCP connectivity
+  description: Use Tavily MCP to search 'Unity 2022 LTS release date' and return a
+    concise plain-text summary (max 3 sentences) of the result. Verify API key is
+    accessible.
+  agent: project_manager
+  crew: planning_crew
+  dependencies:
+  - T001
+  priority: 2
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not perform follow-up searches or multi-step reasoning
+  - Do not generate speculative answers if no result is found — report failure explicitly
+- id: T003
+  title: Test Figma MCP connectivity
+  description: Use Figma MCP to read basic metadata (file name and list of page names)
+    from an arbitrary accessible Figma file. If FIGMA_API_KEY is missing or request
+    fails, record 'Figma MCP unavailable' in report.
+  agent: project_manager
+  crew: planning_crew
+  dependencies:
+  - T002
+  priority: 3
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not attempt to download, render, or modify Figma assets
+  - Do not hardcode file IDs — use first available file or default fallback
+- id: T004
+  title: Test Blender MCP connectivity
+  description: Use Blender MCP to create a default cube in an empty scene and list
+    all object names currently in the scene. Confirm Blender is listening on 127.0.0.1:9876.
+  agent: animator
+  crew: art_crew
+  dependencies:
+  - T003
+  priority: 4
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not save .blend file or export assets
+  - Do not apply materials, animations, or modifiers
+- id: T005
+  title: Test ComfyUI MCP connectivity
+  description: 'Use ComfyUI MCP to trigger the default API workflow (no custom nodes)
+    generating a 512x512 solid-color image (e.g., #808080). Return success status
+    and image ID or error.'
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies:
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not customize prompt, model, or sampler settings
+  - Do not save or preview the generated image — only verify API response
+- id: T006
+  title: Test Unity MCP connectivity
+  description: Use Unity MCP to create an empty GameObject named 'MCP_Test_504' in
+    the active Unity scene. Confirm HTTP endpoint http://127.0.0.1:8090 is reachable
+    and command executes without error.
+  agent: unity_developer
+  crew: impl_crew
+  dependencies:
+  - T005
+  priority: 6
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - Do not add components, scripts, or hierarchy modifications beyond the single GameObject
+  - Do not save the scene or project — creation only needs to persist in runtime session
+qa_acceptance:
+  pass_threshold: 0.5
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

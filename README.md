@@ -59,15 +59,25 @@ python visualize_flow.py
 ## 项目结构
 
 ```
-src/crewai_workflow/
-├── main.py          # 入口：run / train / replay / test
-├── crew.py          # @CrewBase 类，定义 Agent 和 Task
-├── config/
-│   ├── agents.yaml  # Agent 角色配置
-│   └── tasks.yaml   # Task 任务配置
-└── tools/
-    └── web_search_tool.py  # 自定义工具示例
+MyCrew/
+├── src/                    # Python 核心库 (CrewAI 工作流引擎)
+│   └── crewai_workflow/
+│       ├── main.py         # CLI 入口
+│       ├── crew.py         # @CrewBase 类
+│       ├── config/         # Agent/Task YAML 配置
+│       └── tools/          # 自定义工具
+├── desktop/                # 桌面应用 (Tauri + React + FastAPI)
+│   ├── backend/            #   Python FastAPI 后端
+│   ├── frontend/           #   React + Vite 前端
+│   └── src-tauri/          #   Tauri Rust 壳层
+├── data/                   # 运行时数据 (config/db/cache/logs)
+├── docs/                   # 文档集中管理
+├── tests/                  # 测试
+├── output/                 # 运行输出
+└── assets/                 # 静态资源
 ```
+
+详细结构说明见 `docs/StructureDescription.md`。
 
 ## 自定义
 

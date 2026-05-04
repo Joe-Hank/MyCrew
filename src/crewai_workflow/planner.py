@@ -310,7 +310,8 @@ class Planner:
             goal=cfg.get("goal", "将原始指令拆解为结构化的任务列表"),
             backstory=system_prompt,
             llm=llm,
-            verbose=False,
+            ##这里可设置为false以减少token消耗
+            verbose=True,
         )
 
         task = Task(
@@ -323,7 +324,8 @@ class Planner:
             agents=[agent],
             tasks=[task],
             process=Process.sequential,
-            verbose=False,
+            ##这里可设置为false以减少token消耗
+            verbose=True,
         )
 
         result = crew.kickoff()

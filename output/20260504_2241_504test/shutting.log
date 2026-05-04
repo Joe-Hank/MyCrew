@@ -1,0 +1,20 @@
+═══ Project Shutting Log ═════════════════════════════
+Interrupted : 2026-05-04T23:04:28
+Reason      : 异常暂停
+═════════════════════════════════════════════════════
+
+[COMPLETED TASKS]
+
+[PENDING TASKS]
+  ○ T001 — Git 连通性测试
+  ○ T002 — Tavily 搜索测试
+  ○ T003 — Figma 连通性测试
+  ○ T004 — Blender 连通性测试
+  ○ T005 — ComfyUI 连通性测试
+  ○ T006 — Unity 连通性测试
+  ○ T007 — 汇总 MCP 测试报告
+
+[RESUME]
+  python -m crewai_workflow.main --resume F:\ClaudeData\MyCrew_v2\output\20260504_2241_504test\project_state.yaml
+
+═════════════════════════════════════════════════════

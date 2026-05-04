@@ -1,0 +1,71 @@
+# ═══════════════════════════════════════════════════════════════
+#  504test — 6 MCP 连通性验证指令
+# ═══════════════════════════════════════════════════════════════
+#
+#  目的: 用最简单的任务验证 6 个 MCP 服务是否可用
+#  覆盖: comfyui / unity / blender / git / figma / tavily
+#
+
+notes:
+  author: "SOLO_SLOW"
+  created: "2026-05-04"
+  version: "v1.0"
+  status: "ready"
+  description: |
+    极简 MCP 连通性测试。每个 MCP 执行一个最小操作，
+    验证 agent 能否成功调用对应工具并获得响应。
+    不涉及复杂逻辑，纯粹测试管道是否通畅。
+
+project_name: "504_MCP_Test"
+
+objective: |
+  依次测试 6 个 MCP 服务的连通性:
+  1. Git MCP — 获取当前仓库最近 3 条 commit 记录
+  2. Tavily MCP — 搜索 "Unity 2022 LTS release date" 并返回摘要
+  3. Figma MCP — 读取任意一个 Figma 文件的基本信息（文件名、页面列表）
+  4. Blender MCP — 在 Blender 中创建一个默认立方体并列出场景对象
+  5. ComfyUI MCP — 使用默认工作流生成一张 512x512 的纯色测试图
+  6. Unity MCP — 在 Unity 当前场景中创建一个空 GameObject 命名为 "MCP_Test_504"
+
+  每个任务只需返回工具调用结果即可，不需要后续处理。
+
+deliverables:
+  - path: "output/504_mcp_test_report.md"
+    description: "汇总 6 个 MCP 测试结果的 Markdown 报告"
+
+scope_constraints:
+  - "每个 MCP 只执行一次最简操作，不做复杂流程"
+  - "不涉及文件创建（除最终报告外）"
+  - "不涉及代码编写"
+  - "Figma 测试如果没有 API Key 可跳过并在报告中标注"
+  - "ComfyUI 测试使用最简工作流，不要求高质量输出"
+
+technical_requirements:
+  - "Git MCP: 通过 stdio 连接，仓库路径 F:\\ClaudeData\\MyCrew_v2"
+  - "Tavily MCP: 需要 TAVILY_API_KEY 环境变量"
+  - "Figma MCP: 需要 FIGMA_API_KEY 环境变量"
+  - "Blender MCP: Blender 需已启动并监听 127.0.0.1:9876"
+  - "ComfyUI MCP: ComfyUI 需已启动，API 端点 http://127.0.0.1:8188"
+  - "Unity MCP: Unity Editor 需已启动，HTTP 端点 http://127.0.0.1:8090"
+
+dependencies_context: |
+  - 所有 MCP 服务配置在 .mcp.json 中
+  - Git 仓库: F:\ClaudeData\MyCrew_v2（已有 git 历史）
+  - ComfyUI 已安装在 D:\ComfyUI
+  - Unity 项目: D:\UnityProjects\Not Guilty
+  - Blender 需手动启动并启用 MCP 插件
+  - Tavily 和 Figma 需要对应 API Key 配置在 .env 中
+
+options:
+  unity_project_root: "D:\\UnityProjects\\Not Guilty"
+  allowed_roots:
+    - "D:\\UnityProjects\\Not Guilty"
+    - "F:\\ClaudeData\\MyCrew_v2"
+  max_debug_loops: 0
+  session_isolation: true
+  experience_enabled: false
+  qa_pass_threshold: 0.5
+  qa_weights_no_code:
+    completeness: 0.60
+    structural_compliance: 0.20
+    asset_integrity: 0.20

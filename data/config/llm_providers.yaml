@@ -1,0 +1,48 @@
+# LLM 服务商与模型配置
+# 此文件被独立对话窗口和 Agent 配置共同引用
+# 修改后前端会自动刷新
+
+providers:
+  - id: claude
+    name: Claude
+    icon: CC
+    models:
+      - claude-sonnet-4-20250514
+      - claude-3-5-haiku-20241022
+    default_model: claude-sonnet-4-20250514
+
+  - id: gpt
+    name: GPT
+    icon: GPT
+    models:
+      - gpt-4o
+      - gpt-4o-mini
+      - o1
+      - o3-mini
+    default_model: gpt-4o
+
+  - id: qwen
+    name: Qwen
+    icon: Qw
+    models:
+      - qwen-plus
+      - qwen-max
+      - qwen-turbo
+      - qwen-coder-plus
+    default_model: qwen-plus
+
+  - id: glm
+    name: GLM
+    icon: GLM
+    models:
+      - glm-4-plus
+      - glm-4-flash
+    default_model: glm-4-plus
+
+  - id: deepseek
+    name: DeepSeek
+    icon: DS
+    models:
+      - deepseek-v4-flash
+      - deepseek-v4-pro
+    default_model: deepseek-v4-flash

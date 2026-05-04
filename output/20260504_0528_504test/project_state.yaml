@@ -1,0 +1,11 @@
+harness_version: '1.0'
+project_name: 504test
+created_at: '2026-05-04T05:28:07'
+last_updated: '2026-05-04T05:28:09'
+current_state: PAUSED_ENV
+instruction_path: F:\ClaudeData\MyCrew_v2\src\crewai_workflow\config\instructions\504test.yaml
+prd_path: F:\ClaudeData\MyCrew_v2\output\20260504_0528_504test\prd.yaml
+task_results: {}
+execution_config:
+  max_debug_loops: 0
+  pass_threshold: 0.5

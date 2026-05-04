@@ -1,0 +1,133 @@
+version: '1.0'
+metadata:
+  project_name: 504test
+  created_at: '2026-05-04T21:45:37'
+  source_instruction: F:\ClaudeData\MyCrew_v2\src\crewai_workflow\config\instructions\504test.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-04T21:45:37'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Tavily MCP Connectivity Test
+  description: '使用 Tavily MCP 搜索 "Unity 2022 LTS release date" 并返回摘要。
+
+    该任务仅验证 MCP 连通性，不保存任何文件。
+
+    约束：不进行复杂处理，仅返回工具调用结果。
+
+    '
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何文件或持久化数据
+  - 不要对搜索结果进行二次加工或分析
+  - 只输出 MCP 调用成功/失败状态与摘要文本
+- id: T002
+  title: Blender MCP Connectivity Test
+  description: '通过 Blender MCP 创建一个默认立方体，并列出当前场景中的所有对象。
+
+    该任务仅验证 MCP 连通性与基本操作能力。
+
+    约束：Blender 需已启动并监听 127.0.0.1:9876。
+
+    '
+  agent: modeler_3d
+  crew: art_crew
+  dependencies: []
+  priority: 2
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要保存 .blend 文件
+  - 不要导出模型或修改材质
+  - 只返回创建结果与场景对象列表
+- id: T003
+  title: ComfyUI MCP Connectivity Test
+  description: '使用 ComfyUI MCP 的最简默认工作流生成一张 512×512 纯色测试图。
+
+    该任务仅验证 MCP 连通性，不要求输出高质量图像。
+
+    约束：ComfyUI 需已启动，API 端点 http://127.0.0.1:8188。
+
+    '
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies: []
+  priority: 3
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要保存生成的图像到磁盘
+  - 不要修改工作流参数（使用默认预设）
+  - 只返回生成是否成功的确认信息
+- id: T004
+  title: Unity MCP Connectivity Test
+  description: '通过 Unity MCP 在当前打开的 Unity 场景中创建一个空 GameObject，并命名为 "MCP_Test_504"。
+
+    该任务仅验证 MCP 连通性与基本操作能力。
+
+    约束：Unity Editor 需已启动，HTTP 端点 http://127.0.0.1:8090。
+
+    '
+  agent: unity_developer
+  crew: impl_crew
+  dependencies: []
+  priority: 4
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建 Prefab 或附加脚本
+  - 不要修改场景中其他对象
+  - 只返回 GameObject 创建成功的信息
+- id: T005
+  title: Compile MCP Test Report
+  description: "汇总所有已执行的 MCP 连通性测试结果，生成最终的 Markdown 报告。\n报告中必须包含：\n- 每个已测试 MCP 的状态（成功/失败）及关键输出摘要\n\
+    - 明确标注跳过的 MCP（Git, Figma）并说明跳过原因：\n  * Git MCP：当前可用 Agent 列表中无对应 MCP 工具，无法测试\n\
+    \  * Figma MCP：缺少 FIGMA_API_KEY 环境变量且无对应 MCP 工具，无法测试\n报告文件路径：output/504_mcp_test_report.md\n"
+  agent: system_designer
+  crew: design_crew
+  dependencies:
+  - T001
+  - T002
+  - T003
+  - T004
+  priority: 5
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要对测试结果进行主观评价或扩展分析
+  - 不要添加原始指令中未要求的额外内容
+  - 确保说明每个跳过的 MCP 的客观原因
+qa_acceptance:
+  pass_threshold: 0.5
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

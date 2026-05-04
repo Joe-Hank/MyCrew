@@ -1,0 +1,231 @@
+version: '1.0'
+metadata:
+  project_name: 504test
+  created_at: '2026-05-04T22:44:05'
+  source_instruction: F:\ClaudeData\MyCrew_v2\src\crewai_workflow\config\instructions\504test.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-04T22:44:05'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Test Git MCP Connectivity
+  description: '使用 Git MCP 获取当前仓库 F:\ClaudeData\MyCrew_v2 的最近 3 条 commit 记录。
+
+    只需成功调用工具并返回结果，不需要做任何后续处理。
+
+    若连接失败则如实记录错误信息。
+
+    '
+  agent: project_manager
+  crew: planning_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/git_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要修改仓库中的任何文件
+  - 不要执行 commit、push 等其他 Git 操作
+  - 不要对结果做任何格式化或分析
+- id: T002
+  title: Test Tavily MCP Connectivity
+  description: '使用 Tavily MCP 搜索 “Unity 2022 LTS release date”，并返回搜索结果摘要。
+
+    只需成功调用搜索工具并获得摘要内容，不做后续分析。
+
+    若缺少 API Key 或连接失败则记录错误信息。
+
+    '
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies: []
+  priority: 2
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/tavily_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要进行多次搜索
+  - 不要尝试解析或处理搜索结果的详细内容
+  - 不要使用其他搜索引擎代替 Tavily
+- id: T003
+  title: Test Figma MCP Connectivity
+  description: '使用 Figma MCP 读取任意一个 Figma 文件的基本信息（文件名、页面列表等）。
+
+    如果未配置 FIGMA_API_KEY，则跳过此测试并在结果文件中明确标注跳过及原因。
+
+    只需返回文件名和页面列表原始数据。
+
+    '
+  agent: project_manager
+  crew: planning_crew
+  dependencies: []
+  priority: 3
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/figma_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要修改 Figma 文件内容
+  - 不要执行复杂的 API 操作（如创建节点、导出资源）
+  - 如果 API Key 不存在，直接标注需要 API Key，强制跳过，不尝试替代方法
+- id: T004
+  title: Test Blender MCP Connectivity
+  description: '通过 Blender MCP 在 Blender 中创建一个默认立方体，并列出当前场景中的所有对象名称。
+
+    Blender 需预先启动并监听 127.0.0.1:9876。
+
+    只需确认立方体创建成功并输出场景对象列表。
+
+    '
+  agent: modeler_3d
+  crew: art_crew
+  dependencies: []
+  priority: 4
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/blender_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要对立方体进行任何编辑（如移动、缩放、材质）
+  - 不要保存 .blend 文件
+  - 不要操作已有对象，仅创建一个默认立方体并列出场景对象
+- id: T005
+  title: Test ComfyUI MCP Connectivity
+  description: '使用 ComfyUI MCP 的默认工作流生成一张 512x512 的纯色测试图。
+
+    ComfyUI 需已启动，API 端点为 http://127.0.0.1:8188。
+
+    只需生成图片并保存到指定路径，不要求图像质量或任何后期处理。
+
+    '
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies: []
+  priority: 5
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/comfy_test_image.png
+    type: texture
+  - path: Assets/TestOutput/comfy_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 2
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要修改默认工作流的节点结构
+  - 不要调整分辨率或颜色，严格使用 512x512 纯色
+  - 不要对生成的图片进行任何后期处理
+- id: T006
+  title: Test Unity MCP Connectivity
+  description: '使用 Unity MCP 在当前打开的 Unity 场景中创建一个空 GameObject，命名为 “MCP_Test_504”。
+
+    Unity Editor 需已启动并监听 http://127.0.0.1:8090。
+
+    只需成功创建 GameObject 并确认其存在于 Hierarchy 中。
+
+    '
+  agent: unity_developer
+  crew: impl_crew
+  dependencies: []
+  priority: 6
+  status: pending
+  deliverables:
+  - path: Assets/TestOutput/unity_test_result.txt
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: Assets/TestOutput/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要为 GameObject 添加任何组件
+  - 不要更改其 Transform 属性
+  - 不要保存场景或项目，仅创建对象并验证
+- id: T007
+  title: Compile MCP Test Report
+  description: '收集以上 6 项 MCP 测试的原始结果，汇总生成一份 Markdown 报告。
+
+    报告应清晰列出每个 MCP 的状态（成功/失败/跳过）以及简要的结果摘录或错误信息。
+
+    报告路径严格按照 deliverables 中的路径。
+
+    若某测试未输出有效结果文件，则标注“无结果”。
+
+    '
+  agent: narrative_designer
+  crew: design_crew
+  dependencies:
+  - T001
+  - T002
+  - T003
+  - T004
+  - T005
+  - T006
+  priority: 7
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要添加任何主观评价或分析
+  - 不要修改原始测试结果内容
+  - 不要创建其他额外文件
+qa_acceptance:
+  pass_threshold: 0.5
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2

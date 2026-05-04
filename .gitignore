@@ -23,6 +23,21 @@ env/
 output/*.md
 output/logs/
 
+# Runtime data
+data/db/*.db
+data/db/*.db-shm
+data/db/*.db-wal
+data/logs/*.log
+data/logs/archive/
+data/cache/
+
+# Desktop frontend
+desktop/frontend/node_modules/
+desktop/frontend/dist/
+
+# Tauri
+desktop/src-tauri/target/
+
 # Claude Code
 .claude/
 

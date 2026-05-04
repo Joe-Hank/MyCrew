@@ -1,0 +1,29 @@
+project_root: D:\UnityProjects\Not Guilty
+tool_output_dirs:
+  comfyui: D:\ComfyUI\resources\ComfyUI\output
+  blender: D:\Steam\steamapps\common\Blender
+tasks:
+  T001:
+    agent: qa_engineer
+    deliverables: []
+    status: pending
+  T002:
+    agent: modeler_3d
+    deliverables: []
+    status: pending
+  T003:
+    agent: comfyui_agent
+    deliverables: []
+    status: pending
+  T004:
+    agent: unity_developer
+    deliverables: []
+    status: pending
+  T005:
+    agent: system_designer
+    deliverables:
+    - relative_path: output/504_mcp_test_report.md
+      absolute_path: D:\UnityProjects\Not Guilty\output\504_mcp_test_report.md
+      type: document
+      status: pending
+    status: pending

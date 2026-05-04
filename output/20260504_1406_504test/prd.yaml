@@ -1,0 +1,197 @@
+version: '1.0'
+metadata:
+  project_name: 504test
+  created_at: '2026-05-04T14:09:10'
+  source_instruction: F:\ClaudeData\MyCrew_v2\src\crewai_workflow\config\instructions\504test.yaml
+  plan_agent_model: qwen-plus
+  revision: 1
+  changelog:
+  - revision: 1
+    timestamp: '2026-05-04T14:09:10'
+    action: initial_generation
+    note: Plan Agent 首次生成 + 程序化补全
+tasks:
+- id: T001
+  title: Test Git MCP Connectivity
+  description: '使用 Git MCP 获取当前仓库最近 3 条 commit 记录。
+
+    仓库路径：F:\ClaudeData\MyCrew_v2。
+
+    只需要返回工具调用结果（commit 列表或错误信息）。
+
+    若 Git MCP 不可用或连接失败，如实记录失败原因并继续。
+
+    不创建任何文件。
+
+    '
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies: []
+  priority: 1
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何文件
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+- id: T002
+  title: Test Tavily MCP Connectivity
+  description: '使用 Tavily MCP 搜索“Unity 2022 LTS release date”，返回摘要信息。
+
+    需要 TAVILY_API_KEY 环境变量。
+
+    若 Tavily MCP 不可用或搜索失败，如实记录失败原因并继续。
+
+    不创建任何文件。
+
+    '
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies: []
+  priority: 2
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何文件
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+- id: T003
+  title: Test Figma MCP Connectivity
+  description: '使用 Figma MCP 读取任意一个 Figma 文件的基本信息（文件名、页面列表）。
+
+    需要 FIGMA_API_KEY 环境变量。
+
+    若 Figma MCP 不可用或缺少 API Key，则跳过并在报告中标注。
+
+    不创建任何文件。
+
+    '
+  agent: qa_engineer
+  crew: qa_crew
+  dependencies: []
+  priority: 3
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何文件
+  - 若 Figma MCP 不可用或无 API Key 则跳过
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+- id: T004
+  title: Test Blender MCP Connectivity
+  description: '在 Blender 中创建一个默认立方体并列出场景中的所有对象。
+
+    Blender 需已启动并监听 127.0.0.1:9876。
+
+    若连接失败或操作异常，如实记录失败原因并继续。
+
+    不创建任何文件。
+
+    '
+  agent: modeler_3d
+  crew: art_crew
+  dependencies: []
+  priority: 4
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何外部文件
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+- id: T005
+  title: Test ComfyUI MCP Connectivity
+  description: '使用默认工作流生成一张 512x512 的纯色测试图。
+
+    ComfyUI 需已启动，API 端点 http://127.0.0.1:8188。
+
+    不要求高质量输出，仅验证管道是否通畅。
+
+    若失败，如实记录失败原因并继续。
+
+    不创建任何文件。
+
+    '
+  agent: comfyui_agent
+  crew: art_crew
+  dependencies: []
+  priority: 5
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建任何外部文件
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+  - 不要求高质量图像输出
+- id: T006
+  title: Test Unity MCP Connectivity
+  description: '在 Unity 当前场景中创建一个空 GameObject，命名为“MCP_Test_504”。
+
+    Unity Editor 需已启动，HTTP 端点 http://127.0.0.1:8090。
+
+    若失败，如实记录失败原因并继续。
+
+    不创建任何文件（除了 Unity 场景内的 GameObject）。
+
+    '
+  agent: unity_developer
+  crew: impl_crew
+  dependencies: []
+  priority: 6
+  status: pending
+  deliverables: []
+  qa_criteria: {}
+  constraints:
+  - 不要创建场景文件之外的任何外部文件
+  - 不要执行超过 2 次重试
+  - 不要超出最简操作范围
+- id: T007
+  title: Generate MCP Test Report
+  description: '收集上述所有 MCP 连通性测试的结果（包括成功、失败或跳过的详细说明），
+
+    生成一份完整的 Markdown 汇总报告，保存为 output/504_mcp_test_report.md。
+
+    报告需列出每个 MCP 的测试状态、简要结果和失败原因（如有）。
+
+    '
+  agent: narrative_designer
+  crew: design_crew
+  dependencies:
+  - T001
+  - T002
+  - T003
+  - T004
+  - T005
+  - T006
+  priority: 7
+  status: pending
+  deliverables:
+  - path: output/504_mcp_test_report.md
+    type: document
+  qa_criteria:
+    completeness:
+      required_files: 1
+    structural_compliance:
+      target_dir: output/
+    asset_integrity:
+      min_file_size_bytes: 100
+  constraints:
+  - 不要自行执行任何 MCP 调用，只汇总已有结果
+  - 报告格式简洁，不包含无关内容
+  - 若某 MCP 未执行或跳过，明确标注原因
+qa_acceptance:
+  pass_threshold: 0.5
+  weights:
+    completeness: 0.4
+    structural_compliance: 0.25
+    code_quality: 0.2
+    asset_integrity: 0.15
+  weights_no_code:
+    completeness: 0.5
+    structural_compliance: 0.3
+    code_quality: 0.0
+    asset_integrity: 0.2
